@@ -1,6 +1,8 @@
 import { readStory } from '../server/stories.js'
 import { LOGIN, storyUrl } from '../src/project.js'
 
+const PREVIEW_VERSION = 2
+
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 
 const escaped = (text: string) => text.replace(/[&<>"]/g, (character) => ENTITIES[character] ?? character)
@@ -11,7 +13,7 @@ const withContent = (html: string, selector: string, value: string) =>
 const personalised = (html: string, origin: string, login: string, name: string, year: number): string => {
   const title = `${name}'s ${year} on GitHub · gh-wrapped`
   const description = `See ${name}'s ${year} on GitHub as a story, then get yours.`
-  const image = `${origin}/api/og?u=${login}`
+  const image = `${origin}/api/og?u=${login}&v=${PREVIEW_VERSION}`
   return [
     ['og:title', title],
     ['og:description', description],
