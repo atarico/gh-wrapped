@@ -1,7 +1,7 @@
 import { Resvg } from '@resvg/resvg-js'
 import satori from 'satori'
 import { readStory } from '../server/stories.js'
-import { DOMAIN, LOGIN } from '../src/project.js'
+import { LOGIN } from '../src/project.js'
 import { en } from '../src/story/copy/en.js'
 import type { Wrapped } from '../src/wrapped/types.js'
 
@@ -38,7 +38,7 @@ const fact = (value: string, label: string): Node =>
     box({ fontFamily: 'Geist', fontSize: 22, color: 'rgba(244,244,245,0.62)' }, label),
   )
 
-const card = (wrapped: Wrapped, backdrop: string, avatar: string): Node =>
+const card = (wrapped: Wrapped, backdrop: string, avatar: string, host: string): Node =>
   box(
     { width: WIDTH, height: HEIGHT, backgroundColor: '#121212', position: 'relative' },
     { type: 'img', props: { src: backdrop, width: WIDTH, height: HEIGHT, style: { position: 'absolute', left: 0, top: 0 } } },
@@ -60,11 +60,11 @@ const card = (wrapped: Wrapped, backdrop: string, avatar: string): Node =>
         fact(en.archetype.titles[wrapped.archetype.id], 'dev archetype'),
       ),
     ),
-    box({ position: 'absolute', left: 56, bottom: 40, fontFamily: 'Unbounded', fontSize: 24, color: PAPER }, DOMAIN),
+    box({ position: 'absolute', left: 56, bottom: 40, fontFamily: 'Unbounded', fontSize: 24, color: PAPER }, host),
   )
 
 export async function GET(request: Request): Promise<Response> {
-  const { origin, searchParams } = new URL(request.url)
+  const { origin, host, searchParams } = new URL(request.url)
   const login = searchParams.get('u') ?? ''
   const wrapped = LOGIN.test(login) ? await readStory(login).catch(() => null) : null
   if (!wrapped) return Response.redirect(new URL('/og.jpg', origin), 302)
@@ -75,7 +75,7 @@ export async function GET(request: Request): Promise<Response> {
     embedded(`${origin}/og-base.jpg`),
     embedded(`${wrapped.user.avatarUrl}&s=144`),
   ])
-  const svg = await satori(card(wrapped, backdrop, avatar) as never, {
+  const svg = await satori(card(wrapped, backdrop, avatar, host) as never, {
     width: WIDTH,
     height: HEIGHT,
     fonts: [
