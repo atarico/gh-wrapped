@@ -9,28 +9,6 @@
       "source": "/",
       "has": [
         {
-          "type": "host",
-          "value": "www.git2026.com"
-        }
-      ],
-      "destination": "https://git2026.com/",
-      "permanent": true
-    },
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.git2026.com"
-        }
-      ],
-      "destination": "https://git2026.com/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/",
-      "has": [
-        {
           "type": "query",
           "key": "u",
           "value": "(?<login>[A-Za-z0-9-]+)"

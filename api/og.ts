@@ -1,7 +1,7 @@
 import { Resvg } from '@resvg/resvg-js'
 import satori from 'satori'
 import { readStory } from '../server/stories.js'
-import { LOGIN } from '../src/project.js'
+import { DOMAIN, LOGIN } from '../src/project.js'
 import { en } from '../src/story/copy/en.js'
 import type { Wrapped } from '../src/wrapped/types.js'
 
@@ -60,7 +60,7 @@ const card = (wrapped: Wrapped, backdrop: string, avatar: string): Node =>
         fact(en.archetype.titles[wrapped.archetype.id], 'dev archetype'),
       ),
     ),
-    box({ position: 'absolute', left: 56, bottom: 40, fontFamily: 'Unbounded', fontSize: 24, color: PAPER }, 'git2026.com'),
+    box({ position: 'absolute', left: 56, bottom: 40, fontFamily: 'Unbounded', fontSize: 24, color: PAPER }, DOMAIN),
   )
 
 export async function GET(request: Request): Promise<Response> {

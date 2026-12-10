@@ -1,3 +1,4 @@
+import { DOMAIN } from '../project'
 import { fontOf, type Op, type Tone } from './layout'
 import { CARD, FONT, INK, alpha, type Palette } from './theme'
 import { paintVisual } from './visuals'
@@ -49,8 +50,8 @@ export const paintFooter = (ctx: CanvasRenderingContext2D, palette: Palette, han
   ctx.letterSpacing = '-0.5px'
   ctx.fillStyle = palette.accent
   ctx.textAlign = 'left'
-  ctx.fillText('git2026.com', CARD.side, CARD.footer)
-  const left = CARD.side + ctx.measureText('git2026.com').width
+  ctx.fillText(DOMAIN, CARD.side, CARD.footer)
+  const left = CARD.side + ctx.measureText(DOMAIN).width
   ctx.font = `500 28px ${FONT.mono}`
   ctx.letterSpacing = '0px'
   ctx.fillStyle = alpha(palette.accent, 0.7)
