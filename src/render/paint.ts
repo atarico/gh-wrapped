@@ -22,7 +22,7 @@ export const paintOps = (ctx: CanvasRenderingContext2D, ops: Op[], palette: Pale
     const shown = easeOut(local / RISE)
     if (shown <= 0) continue
     ctx.save()
-    ctx.globalAlpha = shown
+    ctx.globalAlpha *= shown
     ctx.translate(0, (1 - shown) * DRIFT)
     if (op.kind === 'text') {
       ctx.font = fontOf(op)
