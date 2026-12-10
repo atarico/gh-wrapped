@@ -19,7 +19,7 @@ import {
 } from './acts'
 import { bodyMarkup, emoteMarkup, flagMarkup, type Face } from './sprite'
 
-export type Cue = 'greet' | 'work' | 'done' | 'sad' | Step[]
+export type Cue = 'greet' | 'work' | 'search' | 'done' | 'sad' | Step[]
 
 const OUTSIDE = -0.4
 const CENTRE = 0.5
@@ -80,8 +80,8 @@ export class Companion {
 
   cue(cue: Cue) {
     this.asleep = false
-    this.resting = cue === 'work' ? 'work' : 'idle'
-    if (cue === 'work') return this.play([work(8, true)], CENTRE)
+    this.resting = cue === 'work' || cue === 'search' ? 'work' : 'idle'
+    if (cue === 'work' || cue === 'search') return this.play([work(8, true)], CENTRE)
     if (cue === 'done') return this.play([done])
     if (cue === 'greet') return this.play([cheer])
     if (cue === 'sad') return this.play([sad])

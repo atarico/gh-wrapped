@@ -1,5 +1,6 @@
 import { PALETTES } from '../render/theme'
 import type { Copy } from '../story/copy'
+import type { Progress } from '../wrapped/progress'
 import { LOCALES, LOCALE_NAMES, withLocale, type Locale } from '../story/locale'
 import { Buddy, buddyShown } from './Buddy'
 import { Backdrop, demoDays } from './Backdrop'
@@ -12,7 +13,7 @@ const showBuddy = buddyShown()
 const DEMO = demoDays()
 const AUTHOR = { handle: 'atarico', url: 'https://github.com/atarico' } as const
 
-type Props = { ui: Copy['ui']; locale: Locale; line: string; busy: boolean; mood: 'greet' | 'work' | 'done' | 'sad' }
+type Props = { ui: Copy['ui']; locale: Locale; line: string; busy: boolean; mood: 'greet' | 'work' | 'search' | 'done' | 'sad'; progress: Progress | null }
 
 export function Gate({ ui, locale, line, busy, mood }: Props) {
   return (

@@ -93,5 +93,5 @@ export function App() {
   if (state.status === 'ready') return <Story wrapped={state.wrapped} locale={locale} own={owns(state.wrapped.user.login)} />
   if (state.status === 'loading') return <main className="stage" />
 
-  return <Gate ui={ui} locale={locale} line={lineOf(state)} busy={state.status === 'making' || state.status === 'made'} mood={moodOf(state)} />
+  return <Gate ui={ui} locale={locale} line={lineOf(state)} busy={state.status === 'making' || state.status === 'made'} mood={moodOf(state)} progress={null} />
 }
