@@ -10,4 +10,4 @@ export const renderCard = (input: Frame): Promise<Blob> => {
 }
 
 export const shareCard = async (input: CardInput): Promise<Delivery> =>
-  deliver(new File([await renderCard(input)], `git2026-${input.name}.png`, { type: 'image/png' }))
+  deliver(new File([await renderCard(input)], `gh-wrapped-${input.name}.png`, { type: 'image/png' }))

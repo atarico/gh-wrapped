@@ -1,5 +1,5 @@
-export const STATE_COOKIE = 'git2026_state'
-export const TOKEN_COOKIE = 'git2026_token'
+export const STATE_COOKIE = 'gh_wrapped_state'
+export const TOKEN_COOKIE = 'gh_wrapped_token'
 export const STATE_SECONDS = 600
 export const TOKEN_SECONDS = 600
 

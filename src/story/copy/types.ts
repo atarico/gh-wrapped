@@ -14,9 +14,10 @@ export type Copy = {
     tagline: string
     signIn: string
     consent: string
-    star: string
     sound: string
     mascot: string
+    madeBy: string
+    notAffiliated: string
     getYours: string
     download: string
     video: string

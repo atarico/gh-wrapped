@@ -3,9 +3,9 @@ import { bottomOf, type Op } from '../render/layout'
 import { paintBackdrop, paintFooter, paintOps } from '../render/paint'
 import { CARD, mixPalette, type Palette } from '../render/theme'
 
-const CLAWD = { cell: 5, floor: CARD.footer + 16, side: 28, clearance: 18 }
+const BUDDY = { cell: 5, floor: CARD.footer + 16, side: 28, clearance: 18 }
 
-export type Frame = { ops: Op[]; palette: Palette; days: readonly number[]; handle: string; year: number; clawd?: Portrait }
+export type Frame = { ops: Op[]; palette: Palette; days: readonly number[]; handle: string; year: number; buddy?: Portrait }
 
 export type Backdrop = { image: CanvasImageSource | null; palette: Palette }
 
@@ -44,11 +44,11 @@ export const paintFrame = (ctx: CanvasRenderingContext2D, frame: Frame, image: C
   paintOps(ctx, frame.ops, frame.palette, seconds)
   ctx.restore()
   const footer = paintFooter(ctx, next ? mixPalette(frame.palette, next.palette, blend) : frame.palette, frame.handle, frame.year)
-  const room = { left: footer.left + CLAWD.side, right: footer.right - CLAWD.side, top: bottomOf(frame.ops) + CLAWD.clearance, floor: CLAWD.floor }
-  const fitted = frame.clawd && fitPortrait(frame.clawd, room, CLAWD.cell)
+  const room = { left: footer.left + BUDDY.side, right: footer.right - BUDDY.side, top: bottomOf(frame.ops) + BUDDY.clearance, floor: BUDDY.floor }
+  const fitted = frame.buddy && fitPortrait(frame.buddy, room, BUDDY.cell)
   if (!fitted) return
   ctx.save()
   ctx.globalAlpha = 1 - fade
-  paintPortrait(ctx, fitted.portrait, fitted.left, CLAWD.floor, CLAWD.cell)
+  paintPortrait(ctx, fitted.portrait, fitted.left, BUDDY.floor, BUDDY.cell)
   ctx.restore()
 }

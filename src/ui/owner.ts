@@ -1,4 +1,4 @@
-const KEY = 'git2026:me'
+const KEY = 'gh-wrapped:me'
 
 export const claim = (login: string) => {
   try {

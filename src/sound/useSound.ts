@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-const KEY = 'git2026:sound'
+const KEY = 'gh-wrapped:sound'
 const VOLUME = 0.45
 const FADE = 900
 

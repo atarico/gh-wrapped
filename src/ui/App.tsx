@@ -7,7 +7,7 @@ import { COPY } from '../story/copy'
 import { detectLocale } from '../story/locale'
 import { slideImages } from '../story/slides'
 import type { Wrapped } from '../wrapped/types'
-import { clawdShown } from './Clawd'
+import { buddyShown } from './Buddy'
 import { claim, owns } from './owner'
 import { Gate } from './Gate'
 import { Story } from './Story'
@@ -86,7 +86,7 @@ export function App() {
 
   useEffect(() => {
     if (state.status !== 'made') return
-    const open = setTimeout(() => location.replace(`/${state.login}?lang=${locale}`), clawdShown() ? FLAG_MS : 0)
+    const open = setTimeout(() => location.replace(`/${state.login}?lang=${locale}`), buddyShown() ? FLAG_MS : 0)
     return () => clearTimeout(open)
   }, [state])
 

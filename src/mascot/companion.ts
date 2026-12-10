@@ -58,10 +58,10 @@ export class Companion {
     this.root = root
     this.home = home
     this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-    this.body = root.querySelector('.clawd-body') as HTMLElement
-    this.sprite = root.querySelector('.clawd-sprite') as Element
-    this.flag = root.querySelector('.clawd-flag') as HTMLElement
-    this.emote = root.querySelector('.clawd-emote') as HTMLElement
+    this.body = root.querySelector('.buddy-body') as HTMLElement
+    this.sprite = root.querySelector('.buddy-sprite') as Element
+    this.flag = root.querySelector('.buddy-flag') as HTMLElement
+    this.emote = root.querySelector('.buddy-emote') as HTMLElement
     this.body.addEventListener('pointerdown', this.onPoke)
     addEventListener('pointermove', this.onPointer, { passive: true })
     addEventListener('pointerdown', this.onActivity, { passive: true })

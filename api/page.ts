@@ -9,7 +9,7 @@ const withContent = (html: string, selector: string, value: string) =>
   html.replace(new RegExp(`(<meta (?:property|name)="${selector}" content=")[^"]*(")`), `$1${escaped(value)}$2`)
 
 const personalised = (html: string, origin: string, login: string, name: string, year: number): string => {
-  const title = `${name}'s ${year} on GitHub · git2026`
+  const title = `${name}'s ${year} on GitHub · gh-wrapped`
   const description = `See ${name}'s ${year} on GitHub as a story, then get yours.`
   const image = `${origin}/api/og?u=${login}`
   return [

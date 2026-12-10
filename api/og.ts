@@ -10,9 +10,26 @@ type Node = { type: string; props: { style?: Style; src?: string; width?: number
 
 const WIDTH = 1200
 const HEIGHT = 630
-const ACCENT = '#b5a6ff'
-const PAPER = '#f4f4f5'
+const PAPER = '#e6edf3'
+const MUTED = '#8b949e'
+const CANVAS = '#0d1117'
+const BORDER = '#30363d'
+const LEVELS = [1, 3, 4, 0, 2, 3, 1, 0, 2]
+const SHADES = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']
+const MARK_CELL = 8
+const MARK_GAP = 3
+const MARK_SIZE = MARK_CELL * 3 + MARK_GAP * 2
+const MARK_PIXELS = 36
 const LATIN = /^[\x20-\x7e -ɏ]+$/
+
+const mark = (): string => {
+  const cells = LEVELS.map(
+    (level, index) =>
+      `<rect x="${(index % 3) * (MARK_CELL + MARK_GAP)}" y="${Math.floor(index / 3) * (MARK_CELL + MARK_GAP)}" width="${MARK_CELL}" height="${MARK_CELL}" rx="2" fill="${SHADES[level]}"/>`,
+  ).join('')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MARK_SIZE} ${MARK_SIZE}">${cells}</svg>`
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+}
 
 const box = (style: Style, ...children: (Node | string)[]): Node => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } })
 
@@ -34,23 +51,23 @@ const nameOf = ({ user }: Wrapped) => {
 const fact = (value: string, label: string): Node =>
   box(
     { flexDirection: 'column', gap: 6 },
-    box({ fontFamily: 'Unbounded', fontSize: 40, color: PAPER, letterSpacing: -1 }, value),
-    box({ fontFamily: 'Geist', fontSize: 22, color: 'rgba(244,244,245,0.62)' }, label),
+    box({ fontFamily: 'Hubot Sans', fontSize: 40, color: PAPER, letterSpacing: -1 }, value),
+    box({ fontFamily: 'Mona Sans', fontSize: 22, color: MUTED }, label),
   )
 
 const card = (wrapped: Wrapped, backdrop: string, avatar: string, host: string): Node =>
   box(
-    { width: WIDTH, height: HEIGHT, backgroundColor: '#121212', position: 'relative' },
+    { width: WIDTH, height: HEIGHT, backgroundColor: CANVAS, position: 'relative' },
     { type: 'img', props: { src: backdrop, width: WIDTH, height: HEIGHT, style: { position: 'absolute', left: 0, top: 0 } } },
     box(
       { position: 'absolute', left: 0, top: 0, width: WIDTH, height: HEIGHT, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 26 },
       box(
         { alignItems: 'center', gap: 18 },
-        picture(avatar, 72, { borderRadius: 72, border: `3px solid ${ACCENT}` }),
-        box({ fontFamily: 'Geist', fontSize: 30, color: ACCENT }, `@${wrapped.user.login}`),
+        picture(avatar, 72, { borderRadius: 72, border: `3px solid ${BORDER}` }),
+        box({ fontFamily: 'Mona Sans', fontSize: 30, color: MUTED }, `@${wrapped.user.login}`),
       ),
       box(
-        { fontFamily: 'Unbounded', fontSize: 68, color: ACCENT, letterSpacing: -2, textAlign: 'center', maxWidth: 1040, justifyContent: 'center' },
+        { fontFamily: 'Hubot Sans', fontSize: 68, color: PAPER, letterSpacing: -2, textAlign: 'center', maxWidth: 1040, justifyContent: 'center' },
         `${nameOf(wrapped)}'s ${wrapped.year} on GitHub`,
       ),
       box(
@@ -60,7 +77,7 @@ const card = (wrapped: Wrapped, backdrop: string, avatar: string, host: string):
         fact(en.archetype.titles[wrapped.archetype.id], 'dev archetype'),
       ),
     ),
-    box({ position: 'absolute', left: 56, bottom: 40, fontFamily: 'Unbounded', fontSize: 24, color: PAPER }, host),
+    box({ position: 'absolute', left: 56, bottom: 40, alignItems: 'center', gap: 14 }, picture(mark(), MARK_PIXELS), box({ fontFamily: 'Hubot Sans', fontSize: 26, color: PAPER }, 'gh-wrapped'), box({ fontFamily: 'Mona Sans', fontSize: 22, color: MUTED }, host)),
   )
 
 export async function GET(request: Request): Promise<Response> {
@@ -70,8 +87,8 @@ export async function GET(request: Request): Promise<Response> {
   if (!wrapped) return Response.redirect(new URL('/og.jpg', origin), 302)
 
   const [display, text, backdrop, avatar] = await Promise.all([
-    asset(origin, '/fonts/unbounded-800.woff'),
-    asset(origin, '/fonts/geist-500.woff'),
+    asset(origin, '/fonts/hubot-sans-800.woff'),
+    asset(origin, '/fonts/mona-sans-500.woff'),
     embedded(`${origin}/og-base.jpg`),
     embedded(`${wrapped.user.avatarUrl}&s=144`),
   ])
@@ -79,8 +96,8 @@ export async function GET(request: Request): Promise<Response> {
     width: WIDTH,
     height: HEIGHT,
     fonts: [
-      { name: 'Unbounded', data: display, weight: 800, style: 'normal' },
-      { name: 'Geist', data: text, weight: 500, style: 'normal' },
+      { name: 'Hubot Sans', data: display, weight: 800, style: 'normal' },
+      { name: 'Mona Sans', data: text, weight: 500, style: 'normal' },
     ],
   })
   const image = new Resvg(svg, { fitTo: { mode: 'width', value: WIDTH } }).render().asPng()

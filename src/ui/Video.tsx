@@ -8,7 +8,7 @@ import { videoSupported } from '../share/support'
 import type { Copy } from '../story/copy'
 import type { Slide } from '../story/slides'
 import type { Wrapped } from '../wrapped/types'
-import type { ClawdCue } from './Clawd'
+import type { BuddyCue } from './Buddy'
 
 type Filming =
   | { status: 'idle' }
@@ -20,7 +20,7 @@ const PLAY = 'M4.5 3.2v9.6L12.5 8Z'
 const DONE_MS = 1800
 const FAILED_MS = 4000
 
-export function Video({ ui, slides, wrapped, clawd, onCue }: { ui: Copy['ui']; slides: Slide[]; wrapped: Wrapped; clawd: boolean; onCue: (cue: ClawdCue) => void }) {
+export function Video({ ui, slides, wrapped, buddy, onCue }: { ui: Copy['ui']; slides: Slide[]; wrapped: Wrapped; buddy: boolean; onCue: (cue: BuddyCue) => void }) {
   const [supported, setSupported] = useState(false)
   const [filming, setFilming] = useState<Filming>({ status: 'idle' })
   const [failed, setFailed] = useState(false)
@@ -55,7 +55,7 @@ export function Video({ ui, slides, wrapped, clawd, onCue }: { ui: Copy['ui']; s
       days: wrapped.calendar.days,
       handle: wrapped.user.login,
       year: wrapped.year,
-      clawd: clawd ? portraitFor(slide.id, wrapped) : undefined,
+      buddy: buddy ? portraitFor(slide.id, wrapped) : undefined,
     }))
 
   const hand = async (file: File) => {
@@ -77,7 +77,7 @@ export function Video({ ui, slides, wrapped, clawd, onCue }: { ui: Copy['ui']; s
     try {
       const { renderVideo } = await import('../share/video')
       const file = await renderVideo(
-        { frames: frames(), name: `git2026-${wrapped.user.login}-${wrapped.year}` },
+        { frames: frames(), name: `gh-wrapped-${wrapped.user.login}-${wrapped.year}` },
         { signal: controller.signal, onProgress: (amount) => setFilming({ status: 'busy', percent: Math.floor(amount * 100) }) },
       )
       controller.signal.throwIfAborted()

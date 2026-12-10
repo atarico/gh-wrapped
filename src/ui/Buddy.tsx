@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Companion, type Cue } from '../mascot/companion'
 import { bodyPaint, COLUMNS, FLAG, ROWS } from '../mascot/sprite'
 
-const KEY = 'git2026:clawd'
+const KEY = 'gh-wrapped:buddy'
 
-export const clawdShown = (): boolean => {
+export const buddyShown = (): boolean => {
   try {
     return localStorage.getItem(KEY) !== 'off'
   } catch {
@@ -20,8 +20,8 @@ const remember = (on: boolean) => {
   }
 }
 
-export const useClawd = () => {
-  const [on, setOn] = useState(clawdShown)
+export const useBuddy = () => {
+  const [on, setOn] = useState(buddyShown)
   const toggle = useCallback(() => {
     setOn((current) => {
       remember(!current)
@@ -31,7 +31,7 @@ export const useClawd = () => {
   return { on, toggle }
 }
 
-export type ClawdCue = { id: string | number; act: Cue }
+export type BuddyCue = { id: string | number; act: Cue }
 
 const SPARKS = [
   [8, -30, -1, 0],
@@ -44,7 +44,7 @@ const SPARKS = [
   [58, -20, -0.5, 1.25],
 ] as const
 
-export function Clawd({ cue, home, place }: { cue: ClawdCue; home: number; place: 'gate' | 'story' }) {
+export function Buddy({ cue, home, place }: { cue: BuddyCue; home: number; place: 'gate' | 'story' }) {
   const root = useRef<HTMLDivElement>(null)
   const companion = useRef<Companion | null>(null)
 
@@ -62,9 +62,9 @@ export function Clawd({ cue, home, place }: { cue: ClawdCue; home: number; place
   }, [cue.id, home])
 
   return (
-    <div ref={root} className="clawd" data-place={place} aria-hidden>
-      <span className="clawd-shadow" />
-      <span className="clawd-sparks">
+    <div ref={root} className="buddy" data-place={place} aria-hidden>
+      <span className="buddy-shadow" />
+      <span className="buddy-sparks">
         {SPARKS.map(([at, turn, drift, delay]) => (
           <i
             key={at}
@@ -72,10 +72,10 @@ export function Clawd({ cue, home, place }: { cue: ClawdCue; home: number; place
           />
         ))}
       </span>
-      <span className="clawd-emote" />
-      <div className="clawd-body">
-        <svg className="clawd-flag" viewBox={`0 0 ${FLAG.columns} ${FLAG.rows}`} shapeRendering="crispEdges" />
-        <svg className="clawd-sprite" viewBox={`0 0 ${COLUMNS} ${ROWS}`} shapeRendering="crispEdges" />
+      <span className="buddy-emote" />
+      <div className="buddy-body">
+        <svg className="buddy-flag" viewBox={`0 0 ${FLAG.columns} ${FLAG.rows}`} shapeRendering="crispEdges" />
+        <svg className="buddy-sprite" viewBox={`0 0 ${COLUMNS} ${ROWS}`} shapeRendering="crispEdges" />
       </div>
     </div>
   )
@@ -83,7 +83,7 @@ export function Clawd({ cue, home, place }: { cue: ClawdCue; home: number; place
 
 const ICON = bodyPaint('neutral', 'stand')
 
-export function ClawdToggle({ label, on, onToggle }: { label: string; on: boolean; onToggle: () => void }) {
+export function BuddyToggle({ label, on, onToggle }: { label: string; on: boolean; onToggle: () => void }) {
   return (
     <button type="button" className="mascot" aria-label={label} aria-pressed={on} title={label} onClick={onToggle}>
       <svg viewBox={`0 0 ${COLUMNS} ${ROWS}`} shapeRendering="crispEdges" aria-hidden>

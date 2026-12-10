@@ -1,14 +1,15 @@
 import { PALETTES } from '../render/theme'
 import type { Copy } from '../story/copy'
 import { LOCALES, LOCALE_NAMES, withLocale, type Locale } from '../story/locale'
-import { Clawd, clawdShown } from './Clawd'
+import { Buddy, buddyShown } from './Buddy'
 import { Backdrop, demoDays } from './Backdrop'
-import { Star } from './Star'
+import { Brand } from './Brand'
 
 const SAMPLES = [1, 2, 3]
-const CLAWD_HOME = 0.78
-const showClawd = clawdShown()
+const BUDDY_HOME = 0.78
+const showBuddy = buddyShown()
 const DEMO = demoDays()
+const AUTHOR = { handle: 'atarico', url: 'https://github.com/atarico' } as const
 
 type Props = { ui: Copy['ui']; locale: Locale; line: string; busy: boolean; mood: 'greet' | 'work' | 'done' | 'sad' }
 
@@ -22,7 +23,9 @@ export function Gate({ ui, locale, line, busy, mood }: Props) {
             <img key={sample} src={`/preview/${locale}-${sample}.jpg`} alt="" width={432} height={768} draggable={false} />
           ))}
         </div>
-        <h1>git2026</h1>
+        <h1>
+          <Brand large />
+        </h1>
         <p aria-live="polite">{line}</p>
         {!busy && (
           <>
@@ -37,11 +40,13 @@ export function Gate({ ui, locale, line, busy, mood }: Props) {
                 </a>
               ))}
             </nav>
-            <Star label={ui.star} />
+            <p className="credit">
+              {ui.madeBy} <a href={AUTHOR.url} target="_blank" rel="noreferrer">@{AUTHOR.handle}</a> · {ui.notAffiliated}
+            </p>
           </>
         )}
       </section>
-      {showClawd && <Clawd cue={{ id: mood, act: mood }} home={CLAWD_HOME} place="gate" />}
+      {showBuddy && <Buddy cue={{ id: mood, act: mood }} home={BUDDY_HOME} place="gate" />}
     </main>
   )
 }
