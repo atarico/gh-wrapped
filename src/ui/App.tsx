@@ -6,6 +6,8 @@ import { applyScript } from '../render/theme'
 import { COPY } from '../story/copy'
 import { detectLocale } from '../story/locale'
 import { slideImages } from '../story/slides'
+import { advance, emptyProgress } from '../wrapped/progress'
+import type { Progress, StoryEvent } from '../wrapped/progress'
 import type { Wrapped } from '../wrapped/types'
 import { buddyShown } from './Buddy'
 import { claim, owns } from './owner'
@@ -14,8 +16,8 @@ import { Story } from './Story'
 
 type State =
   | { status: 'loading' }
-  | { status: 'making' }
-  | { status: 'made'; login: string }
+  | { status: 'making'; progress: Progress }
+  | { status: 'made'; login: string; progress: Progress }
   | { status: 'ready'; wrapped: Wrapped }
   | { status: 'missing'; login: string }
   | { status: 'failed' }
@@ -33,7 +35,7 @@ document.documentElement.lang = locale
 applyScript(locale)
 
 const initial = (): State => {
-  if (params.has('make')) return { status: 'making' }
+  if (params.has('make')) return { status: 'making', progress: emptyProgress() }
   if (params.has('failed')) return { status: 'failed' }
   return login ? { status: 'loading' } : { status: 'ask' }
 }
@@ -55,12 +57,38 @@ const load = async (name: string): Promise<State> => {
   return { status: 'ready', wrapped }
 }
 
-const make = async (): Promise<State> => {
+const readEvents = async (body: ReadableStream<Uint8Array>, onEvent: (event: StoryEvent) => void): Promise<void> => {
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  const flush = (lines: string[]) => lines.filter((line) => line.trim() !== '').forEach((line) => onEvent(JSON.parse(line) as StoryEvent))
+  for (;;) {
+    const { done, value } = await reader.read()
+    buffer += decoder.decode(value, { stream: !done })
+    const lines = buffer.split('\n')
+    buffer = lines.pop() ?? ''
+    flush(lines)
+    if (done) break
+  }
+  flush([buffer])
+}
+
+const make = async (onProgress: (progress: Progress) => void): Promise<State> => {
   const response = await fetch('/api/story', { method: 'POST' })
-  if (!response.ok) return { status: 'failed' }
-  const { login: made } = (await response.json()) as { login: string }
-  claim(made)
-  return { status: 'made', login: made }
+  if (!response.ok || !response.body) return { status: 'failed' }
+  let progress = emptyProgress()
+  let outcome: State = { status: 'failed' }
+  await readEvents(response.body, (event) => {
+    if (outcome.status !== 'failed') return
+    if (event.type === 'ready') {
+      claim(event.login)
+      outcome = { status: 'made', login: event.login, progress }
+      return
+    }
+    progress = advance(progress, event)
+    onProgress(progress)
+  })
+  return outcome
 }
 
 const lineOf = (state: State): string => {
@@ -70,7 +98,7 @@ const lineOf = (state: State): string => {
 }
 
 const moodOf = (state: State) => {
-  if (state.status === 'making') return 'work'
+  if (state.status === 'making') return 'search'
   if (state.status === 'made') return 'done'
   if (state.status === 'missing' || state.status === 'failed') return 'sad'
   return 'greet'
@@ -80,7 +108,10 @@ export function App() {
   const [state, setState] = useState<State>(initial)
 
   useEffect(() => {
-    if (state.status === 'making') make().then(setState, () => setState({ status: 'failed' }))
+    if (state.status === 'making') {
+      const update = (progress: Progress) => setState({ status: 'making', progress })
+      make(update).then(setState, () => setState({ status: 'failed' }))
+    }
     if (state.status === 'loading') load(login).then(setState, () => setState({ status: 'missing', login }))
   }, [])
 
@@ -93,5 +124,5 @@ export function App() {
   if (state.status === 'ready') return <Story wrapped={state.wrapped} locale={locale} own={owns(state.wrapped.user.login)} />
   if (state.status === 'loading') return <main className="stage" />
 
-  return <Gate ui={ui} locale={locale} line={lineOf(state)} busy={state.status === 'making' || state.status === 'made'} mood={moodOf(state)} progress={null} />
+  return <Gate ui={ui} locale={locale} line={lineOf(state)} busy={state.status === 'making' || state.status === 'made'} mood={moodOf(state)} progress={state.status === 'making' || state.status === 'made' ? state.progress : null} />
 }

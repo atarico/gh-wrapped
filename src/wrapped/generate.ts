@@ -2,6 +2,7 @@ import { fetchAchievements } from './achievements.js'
 import { createGraph, fetchCommits, fetchExternal, fetchProfile, fetchStars, pooled } from './github.js'
 import { buildWrapped } from './insights.js'
 import { sampleOffsets } from './offsets.js'
+import type { Stage } from './progress.js'
 import type { Wrapped } from './types.js'
 
 const HALF_DAY = 12 * 3_600_000
@@ -10,21 +11,43 @@ const PARALLEL_REPOS = 6
 
 export type Generated = { wrapped: Wrapped; commits: number; repos: number; samples: number }
 
-export const generateWrapped = async (token: string, login: string, year: number): Promise<Generated> => {
+export type OnStage = (stage: Stage, done: number, total: number) => void
+
+const noStage: OnStage = () => {}
+
+export const generateWrapped = async (token: string, login: string, year: number, onStage: OnStage = noStage): Promise<Generated> => {
   const window = {
     since: new Date(Date.UTC(year, 0, 1) - HALF_DAY).toISOString(),
     until: new Date(Date.UTC(year + 1, 0, 1) + HALF_DAY).toISOString(),
   }
   const graph = createGraph(token)
+  const tracked = <T>(stage: Stage, promise: Promise<T>): Promise<T> => {
+    onStage(stage, 0, 1)
+    return promise.then((value) => {
+      onStage(stage, 1, 1)
+      return value
+    })
+  }
   const [profile, stars, external, achievements] = await Promise.all([
-    fetchProfile(graph, login, year),
-    fetchStars(graph, login, year),
-    fetchExternal(graph, login, year),
-    fetchAchievements(login).catch(() => []),
+    tracked('profile', fetchProfile(graph, login, year)),
+    tracked('stars', fetchStars(graph, login, year)),
+    tracked('external', fetchExternal(graph, login, year)),
+    tracked('achievements', fetchAchievements(login).catch(() => [])),
   ])
-  const histories = await pooled(profile.repos, PARALLEL_REPOS, (repo) => fetchCommits(graph, repo.name, profile.id, window).catch(() => []))
+  const total = profile.repos.length
+  let completed = 0
+  if (total === 0) onStage('commits', 1, 1)
+  else onStage('commits', 0, total)
+  const histories = await pooled(profile.repos, PARALLEL_REPOS, (repo) =>
+    fetchCommits(graph, repo.name, profile.id, window)
+      .catch(() => [])
+      .then((history) => {
+        onStage('commits', ++completed, total)
+        return history
+      }),
+  )
   const commits = histories.flat()
-  const samples = await sampleOffsets(commits, OFFSET_SAMPLES).catch(() => [])
+  const samples = await tracked('offsets', sampleOffsets(commits, OFFSET_SAMPLES).catch(() => []))
   const wrapped = buildWrapped({ year, profile, stars, external, achievements, commits, samples })
   return { wrapped, commits: commits.length, repos: profile.repos.length, samples: samples.length }
 }
