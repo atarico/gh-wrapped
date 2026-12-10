@@ -1,8 +1,8 @@
 import { AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality, canEncodeAudio, canEncodeVideo } from 'mediabunny'
-import { paintStillBackdrop } from '../render/paint'
+import { paintBackdrop } from '../render/paint'
 import { CARD, type Palette } from '../render/theme'
 import { sessionTrack } from '../sound/tracks'
-import { paintFrame, shaderFrame, surface, type Frame } from './frame'
+import { paintFrame, surface, type Frame } from './frame'
 import { PROFILES } from './support'
 import { FPS, beatOf, durationOf, framesOf } from './timeline'
 
@@ -54,26 +54,10 @@ const soundtrack = async (seconds: number, signal: AbortSignal): Promise<AudioBu
   return context.startRendering()
 }
 
-const still = (palette: Palette) => {
+const still = (palette: Palette, days: readonly number[]) => {
   const canvas = surface()
-  paintStillBackdrop(canvas.getContext('2d') as CanvasRenderingContext2D, palette)
+  paintBackdrop(canvas.getContext('2d') as CanvasRenderingContext2D, palette, days)
   return canvas
-}
-
-const release = (images: CanvasImageSource[]) => images.forEach((image) => image instanceof ImageBitmap && image.close())
-
-const backdropsOf = async (palettes: Palette[], signal: AbortSignal): Promise<CanvasImageSource[]> => {
-  const shaded: ImageBitmap[] = []
-  for (const palette of palettes) {
-    const image = signal.aborted ? null : await shaderFrame(palette)
-    if (!image) {
-      release(shaded)
-      signal.throwIfAborted()
-      return palettes.map(still)
-    }
-    shaded.push(image)
-  }
-  return shaded
 }
 
 export const renderVideo = async ({ frames, name }: VideoInput, { signal, onProgress }: VideoOptions): Promise<File> => {
@@ -82,7 +66,7 @@ export const renderVideo = async ({ frames, name }: VideoInput, { signal, onProg
   const option = await encoding(quality)
   const audio = (await canEncodeAudio('aac', AUDIO)) ? await soundtrack(seconds, signal) : null
   const palettes = [...new Set(frames.map((frame) => frame.palette))]
-  const images = await backdropsOf(palettes, signal)
+  const images = palettes.map((palette) => still(palette, frames[0]?.days ?? []))
   const imageOf = (palette: Palette) => images[palettes.indexOf(palette)] ?? null
   const canvas = surface()
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
@@ -113,8 +97,6 @@ export const renderVideo = async ({ frames, name }: VideoInput, { signal, onProg
   } catch (error) {
     await output.cancel()
     throw error
-  } finally {
-    release(images)
   }
   return new File([output.target.buffer as ArrayBuffer], `${name}.mp4`, { type: 'video/mp4' })
 }

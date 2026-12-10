@@ -16,6 +16,7 @@ export type TextOp = {
   align: CanvasTextAlign
   tracking: number
   order: number
+  chip?: boolean
 }
 
 export type VisualOp = {
@@ -37,7 +38,9 @@ export type VisualOp = {
 
 export type RuleOp = { kind: 'rule'; x: number; y: number; width: number; order: number }
 
-export type Op = TextOp | RuleOp | VisualOp
+export type PanelOp = { kind: 'panel'; x: number; y: number; width: number; height: number; order: number }
+
+export type Op = TextOp | RuleOp | PanelOp | VisualOp
 
 type Style = { size: number; weight: number; role: FontRole; tone: Tone; leading: number; tracking: number }
 
@@ -45,11 +48,13 @@ type Piece = { height: number; gap: number; place: (top: number, order: number) 
 
 const WIDTH = CARD.width - CARD.side * 2
 const CENTER = CARD.width / 2
+const LEFT = CARD.side
+const PANEL_PAD = 40
 
-const EYEBROW: Style = { size: 38, weight: 500, role: 'text', tone: 'soft', leading: 1.3, tracking: 0 }
-const CAPTION: Style = { size: 38, weight: 400, role: 'text', tone: 'soft', leading: 1.4, tracking: 0 }
-const MESSAGE: Style = { size: 64, weight: 600, role: 'mono', tone: 'bright', leading: 1.25, tracking: -1.5 }
-const META: Style = { size: 30, weight: 400, role: 'mono', tone: 'muted', leading: 1.3, tracking: 0 }
+const EYEBROW: Style = { size: 30, weight: 500, role: 'mono', tone: 'accent', leading: 1.9, tracking: 0 }
+const CAPTION: Style = { size: 38, weight: 400, role: 'text', tone: 'soft', leading: 1.45, tracking: 0 }
+const MESSAGE: Style = { size: 50, weight: 500, role: 'mono', tone: 'bright', leading: 1.3, tracking: -0.5 }
+const META: Style = { size: 28, weight: 400, role: 'mono', tone: 'muted', leading: 1.3, tracking: 0 }
 const RANK: Style = { size: 34, weight: 500, role: 'mono', tone: 'muted', leading: 1, tracking: 0 }
 const SHARE: Style = { size: 34, weight: 500, role: 'mono', tone: 'soft', leading: 1, tracking: 0 }
 const ROWS = { lead: 136, rest: 96, leadSize: 76, restSize: 50, name: 84, pictured: 112, logo: 0.62, value: 150, cascade: 0.5 }
@@ -126,7 +131,7 @@ const clamp = (lines: string[], limit: number): string[] =>
 
 const lineHeight = (style: Style) => style.size * style.leading
 
-const textLines = (lines: string[], style: Style, x: number, align: CanvasTextAlign) => ({
+const textLines = (lines: string[], style: Style, x: number, align: CanvasTextAlign, chip = false) => ({
   height: lines.length * lineHeight(style),
   place: (top: number, order: number): TextOp[] =>
     lines.map((text, index) => ({
@@ -141,12 +146,13 @@ const textLines = (lines: string[], style: Style, x: number, align: CanvasTextAl
       align,
       tracking: style.tracking,
       order,
+      ...(chip ? { chip } : {}),
     })),
 })
 
 const titleStyle = (text: string): { style: Style; lines: string[] } => {
   for (const size of TITLE_SIZES) {
-    const style: Style = { size, weight: 800, role: 'display', tone: 'accent', leading: 1.12, tracking: -size * 0.02 }
+    const style: Style = { size, weight: 800, role: 'display', tone: 'bright', leading: 1.12, tracking: -size * 0.02 }
     const lines = wrap(text, style, WIDTH)
     const fits = lines.every((line) => widthOf(line, style) <= WIDTH)
     if ((lines.length <= TITLE_LINES && fits) || size === TITLE_SIZES.at(-1)) return { style, lines }
@@ -155,23 +161,27 @@ const titleStyle = (text: string): { style: Style; lines: string[] } => {
 }
 
 const PIECES: { [K in Block['kind']]: (block: Extract<Block, { kind: K }>) => Piece } = {
-  eyebrow: (block) => ({ gap: 36, ...textLines(wrap(block.text, EYEBROW, WIDTH), EYEBROW, CENTER, 'center') }),
+  eyebrow: (block) => ({ gap: 28, ...textLines(wrap(block.text, EYEBROW, WIDTH - 80), EYEBROW, LEFT, 'left', true) }),
   title: (block) => {
     const { style, lines } = titleStyle(block.text)
-    return { gap: 56, ...textLines(lines, style, CENTER, 'center') }
+    return { gap: 48, ...textLines(lines, style, LEFT, 'left') }
   },
-  caption: (block) => ({ gap: 0, ...textLines(wrap(block.text, CAPTION, WIDTH - 80), CAPTION, CENTER, 'center') }),
+  caption: (block) => ({ gap: 0, ...textLines(wrap(block.text, CAPTION, WIDTH - 40), CAPTION, LEFT, 'left') }),
   commit: (block) => {
-    const head = textLines(['git commit -m'], META, CENTER, 'center')
-    const body = textLines(clamp(wrap(`“${block.message}”`, MESSAGE, WIDTH), MESSAGE_LINES), MESSAGE, CENTER, 'center')
-    const foot = textLines(clamp(wrap(`${block.sha} · ${block.repo}`, META, WIDTH), 1), META, CENTER, 'center')
-    const bodyTop = head.height + 24
-    const footTop = bodyTop + body.height + 28
+    const inner = WIDTH - PANEL_PAD * 2
+    const x = LEFT + PANEL_PAD
+    const head = textLines(['git commit -m'], META, x, 'left')
+    const body = textLines(clamp(wrap(`“${block.message}”`, MESSAGE, inner), MESSAGE_LINES), MESSAGE, x, 'left')
+    const foot = textLines(clamp(wrap(`${block.sha} · ${block.repo}`, META, inner), 1), META, x, 'left')
+    const bodyTop = PANEL_PAD + head.height + 20
+    const footTop = bodyTop + body.height + 24
+    const height = footTop + foot.height + PANEL_PAD
     return {
-      gap: 56,
-      height: footTop + foot.height,
+      gap: 48,
+      height,
       place: (top, order) => [
-        ...head.place(top, order),
+        { kind: 'panel' as const, x: LEFT, y: top, width: WIDTH, height, order },
+        ...head.place(top + PANEL_PAD, order),
         ...body.place(top + bodyTop, order),
         ...foot.place(top + footTop, order),
       ],
@@ -210,9 +220,9 @@ const PIECES: { [K in Block['kind']]: (block: Extract<Block, { kind: K }>) => Pi
   },
   clock: (block) => visual(block, 580, 580),
   year: (block) => visual(block, 868, 580),
-  logo: (block) => visual({ kind: 'logo', url: block.url }, 240, 240),
+  logo: (block) => visual({ kind: 'logo', url: block.url }, 200, 200, true),
   badges: (block) => visual({ kind: 'badges', items: block.items }, 780, Math.ceil(block.items.length / 3) * 250),
-  avatar: (block) => visual({ kind: 'avatar', url: block.url }, 300, 300),
+  avatar: (block) => visual({ kind: 'avatar', url: block.url }, 240, 240, true),
   months: (block) => visual(block, 868, 460),
   emblem: (block) => visual({ kind: 'emblem', archetype: block.archetype }, 520, 520),
 }
@@ -227,17 +237,17 @@ const mark = (url: string, y: number, size: number, order: number): VisualOp => 
   order,
 })
 
-function visual(content: VisualOp['visual'], width: number, height: number): Piece {
+function visual(content: VisualOp['visual'], width: number, height: number, aligned = false): Piece {
   return {
     gap: 48,
     height,
-    place: (top, order) => [{ kind: 'visual', visual: content, x: CENTER - width / 2, y: top, width, height, order }],
+    place: (top, order) => [{ kind: 'visual', visual: content, x: aligned ? LEFT : CENTER - width / 2, y: top, width, height, order }],
   }
 }
 
 const piece = <K extends Block['kind']>(block: Extract<Block, { kind: K }>): Piece => PIECES[block.kind as K](block)
 
-const bottomOfOp = (op: Op) => (op.kind === 'text' ? op.y + op.size / 2 : op.kind === 'visual' ? op.y + op.height : op.y + 1)
+const bottomOfOp = (op: Op) => (op.kind === 'text' ? op.y + op.size / 2 : op.kind === 'visual' || op.kind === 'panel' ? op.y + op.height : op.y + 1)
 
 export const bottomOf = (ops: Op[]) => Math.max(CARD.top, ...ops.map(bottomOfOp))
 

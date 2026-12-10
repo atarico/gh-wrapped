@@ -1,10 +1,14 @@
 export const CARD = { width: 1080, height: 1920, side: 96, top: 380, bottom: 1420, footer: 1530 } as const
 
-export const INK = '#121212'
+export const INK = '#0d1117'
+export const SURFACE = '#161b22'
+export const BORDER = '#30363d'
+export const FG = '#e6edf3'
+export const MUTED = '#8b949e'
 
 export type FontRole = 'display' | 'text' | 'mono'
 
-const LATIN: Record<FontRole, string> = { display: '"Unbounded Variable"', text: '"Geist Variable"', mono: '"Geist Mono Variable"' }
+const LATIN: Record<FontRole, string> = { display: '"Hubot Sans Variable"', text: '"Mona Sans Variable"', mono: '"Monaspace Neon"' }
 
 const SCRIPTS: Record<string, string> = {
   zh: '"PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei"',
@@ -26,20 +30,18 @@ export type Palette = {
   mid: string
   high: string
   accent: string
-  twist: number
-  warp: number
 }
 
 export const PALETTES = {
-  violet: { low: '#3a1fd1', mid: '#4f7bff', high: '#a6e84d', accent: '#b5a6ff', twist: 0, warp: 0.25 },
-  ember: { low: '#e5383b', mid: '#2fbf5f', high: '#4f7cff', accent: '#ff7b6b', twist: 1, warp: 0.45 },
-  moss: { low: '#0f6b2f', mid: '#3fb950', high: '#d6ff72', accent: '#c8f56f', twist: 0, warp: 0.35 },
-  tide: { low: '#0b4fd8', mid: '#22c7d6', high: '#f5ff7a', accent: '#a5ecf2', twist: 0, warp: 0.35 },
-  coral: { low: '#c81d4e', mid: '#ff6b3d', high: '#ffe45c', accent: '#ffb3a1', twist: 1, warp: 0.4 },
-  rose: { low: '#8a1fd1', mid: '#ff4f8b', high: '#ffd0a8', accent: '#ffb0d0', twist: -1, warp: 0.4 },
-  ice: { low: '#2338d8', mid: '#7aa2ff', high: '#e8f0ff', accent: '#b9ccff', twist: 0, warp: 0.3 },
-  gold: { low: '#b8500b', mid: '#ffb020', high: '#fff3a0', accent: '#ffd98a', twist: 1, warp: 0.35 },
-  orchid: { low: '#5a2be0', mid: '#ff4fa3', high: '#ffb86b', accent: '#c4b0ff', twist: -1, warp: 0.5 },
+  violet: { low: '#0e4429', mid: '#26a641', high: '#39d353', accent: '#3fb950' },
+  moss: { low: '#0e4429', mid: '#26a641', high: '#39d353', accent: '#3fb950' },
+  ember: { low: '#5a2400', mid: '#db6d28', high: '#ffa657', accent: '#f0883e' },
+  coral: { low: '#5c0e0e', mid: '#da3633', high: '#ff7b72', accent: '#ff7b72' },
+  tide: { low: '#0d2d6b', mid: '#1f6feb', high: '#79c0ff', accent: '#58a6ff' },
+  orchid: { low: '#2f1760', mid: '#8957e5', high: '#d2a8ff', accent: '#bc8cff' },
+  ice: { low: '#0b3a4a', mid: '#1b7c83', high: '#56d4dd', accent: '#39c5cf' },
+  gold: { low: '#3b2300', mid: '#9e6a03', high: '#f2cc60', accent: '#e3b341' },
+  rose: { low: '#4b0d33', mid: '#bf4b8a', high: '#ff9bce', accent: '#f778ba' },
 } satisfies Record<string, Palette>
 
 export type PaletteId = keyof typeof PALETTES
@@ -61,8 +63,6 @@ export const mixPalette = (from: Palette, to: Palette, amount: number): Palette 
   mid: mixHex(from.mid, to.mid, amount),
   high: mixHex(from.high, to.high, amount),
   accent: mixHex(from.accent, to.accent, amount),
-  twist: to.twist,
-  warp: from.warp + (to.warp - from.warp) * amount,
 })
 
 export const alpha = (hex: string, amount: number): string => {

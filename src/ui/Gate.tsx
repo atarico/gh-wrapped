@@ -2,19 +2,20 @@ import { PALETTES } from '../render/theme'
 import type { Copy } from '../story/copy'
 import { LOCALES, LOCALE_NAMES, withLocale, type Locale } from '../story/locale'
 import { Clawd, clawdShown } from './Clawd'
-import { Scene } from './Scene'
+import { Backdrop, demoDays } from './Backdrop'
 import { Star } from './Star'
 
 const SAMPLES = [1, 2, 3]
 const CLAWD_HOME = 0.78
 const showClawd = clawdShown()
+const DEMO = demoDays()
 
 type Props = { ui: Copy['ui']; locale: Locale; line: string; busy: boolean; mood: 'greet' | 'work' | 'done' | 'sad' }
 
 export function Gate({ ui, locale, line, busy, mood }: Props) {
   return (
     <main className="stage gate">
-      <Scene palette={PALETTES.violet} />
+      <Backdrop palette={PALETTES.violet} days={DEMO} />
       <section>
         <div className="samples" aria-hidden>
           {SAMPLES.map((sample) => (

@@ -5,47 +5,47 @@ export type Emote = 'heart' | 'drop' | 'sleep' | 'star' | 'alert'
 export type Paint = { fill: string; d: string }[]
 
 const COLORS: Record<string, string> = {
-  k: '#2b1412',
-  e: '#2b1412',
-  o: '#d97757',
-  h: '#f2b08e',
-  d: '#b4553a',
-  m: '#8a2b1f',
-  p: '#f48c8c',
-  b: '#46a0eb',
-  B: '#aad7fa',
-  r: '#ec4848',
-  R: '#ff9a9a',
-  z: '#ebeef5',
-  y: '#ffd23f',
-  Y: '#fff3b0',
-  w: '#f4f4f5',
-  n: '#2e2e36',
-  s: '#c9ccd6',
+  k: '#0e4429',
+  e: '#0d1117',
+  o: '#26a641',
+  h: '#39d353',
+  d: '#006d32',
+  m: '#033a16',
+  p: '#f778ba',
+  b: '#58a6ff',
+  B: '#a5d6ff',
+  r: '#f85149',
+  R: '#ffa198',
+  z: '#e6edf3',
+  y: '#e3b341',
+  Y: '#f8e3a1',
+  w: '#e6edf3',
+  n: '#30363d',
+  s: '#8b949e',
 }
 
 export const COLUMNS = 22
 export const ROWS = 15
 
 const BODY = [
-  '....kkkkkkkkkkkkkk....',
-  '...khhooooooooooook...',
-  '...khoooooooooooook...',
-  '...kooooooooooooook...',
-  '...kooooooooooooook...',
-  'kkkkooooooooooooookkkk',
-  'kooooooooooooooooooook',
-  'kooooooooooooooooooook',
-  'kkkkooooooooooooookkkk',
-  '...kooooooooooooook...',
-  '...kooooooooooooook...',
-  '...kddddddddddddddk...',
+  '.....kkkkkkkkkkkk.....',
+  '....khhhhhhhhhhhhk....',
+  '....khoooooooooook....',
+  '....khoooooooooook....',
+  '....kooooooooooook....',
+  '....kooooooooooook....',
+  '...dkooooooooooookd...',
+  '...dkooooooooooookd...',
+  '....kooooooooooook....',
+  '....kooooooooooook....',
+  '....kddddddddddddk....',
+  '.....kkkkkkkkkkkk.....',
 ]
 
 const LEGS: Record<Legs, string[]> = {
-  stand: ['...kddkkddkkddkkddk...', '...kddkkddkkddkkddk...', '...kkkkkkkkkkkkkkkk...'],
-  step: ['...kddkkddkkddkkddk...', '...kkkkkddkkkkkkddk...', '.......kkkk....kkkk...'],
-  tucked: ['...kddkkddkkddkkddk...', '...kkkkkkkkkkkkkkkk...'],
+  stand: ['......kdk....kdk......', '......kdk....kdk......', '.....kkkk....kkkk.....'],
+  step: ['......kdk....kdk......', '......kkk....kdk......', '.............kkkk.....'],
+  tucked: ['......kdk....kdk......', '......kkk....kkk......'],
 }
 
 type Mark = readonly [row: number, column: number, cell: string]

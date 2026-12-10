@@ -7,9 +7,9 @@ import { COPY } from '../story/copy'
 import { LOCALES, LOCALE_NAMES, withLocale, type Locale } from '../story/locale'
 import { buildSlides, slideText } from '../story/slides'
 import type { Wrapped } from '../wrapped/types'
+import { Backdrop } from './Backdrop'
 import { Clawd, ClawdToggle, useClawd, type ClawdCue } from './Clawd'
 import { Links } from './Links'
-import { Scene } from './Scene'
 import { Sheet } from './Sheet'
 import { Sound } from './Sound'
 import { Star } from './Star'
@@ -60,6 +60,7 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
     const outcome = await shareCard({
       ops,
       palette,
+      days: wrapped.calendar.days,
       handle: wrapped.user.login,
       year: wrapped.year,
       name: slide.id,
@@ -72,7 +73,7 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
 
   return (
     <main className="stage" style={{ '--accent': palette.accent } as React.CSSProperties}>
-      <Scene palette={palette} />
+      <Backdrop palette={palette} days={wrapped.calendar.days} />
       <Sheet ops={ops} palette={palette} />
       <p className="sr-only" aria-live="polite">
         {slideText(slide)}

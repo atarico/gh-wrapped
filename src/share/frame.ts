@@ -1,15 +1,11 @@
-import { createRendererFromJSON } from 'shaders/core'
 import { fitPortrait, paintPortrait, type Portrait } from '../mascot/portrait'
 import { bottomOf, type Op } from '../render/layout'
-import { paintFooter, paintOps, paintStillBackdrop } from '../render/paint'
+import { paintBackdrop, paintFooter, paintOps } from '../render/paint'
 import { CARD, mixPalette, type Palette } from '../render/theme'
-import { Echo } from '../scene/echo'
-import { scenePreset } from '../scene/preset'
 
-const MOMENT = 6
 const CLAWD = { cell: 5, floor: CARD.footer + 16, side: 28, clearance: 18 }
 
-export type Frame = { ops: Op[]; palette: Palette; handle: string; year: number; clawd?: Portrait }
+export type Frame = { ops: Op[]; palette: Palette; days: readonly number[]; handle: string; year: number; clawd?: Portrait }
 
 export type Backdrop = { image: CanvasImageSource | null; palette: Palette }
 
@@ -27,35 +23,20 @@ export const toBlob = (canvas: HTMLCanvasElement) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not encode the card'))), 'image/png'),
   )
 
-export const shaderFrame = async (palette: Palette): Promise<ImageBitmap | null> => {
-  const canvas = surface()
-  const renderer = createRendererFromJSON(scenePreset(palette), { components: [Echo] })
-  try {
-    await renderer.initialize(canvas)
-    if (renderer.getFailureReason()) return null
-    await renderer.renderFrame({ deltaSeconds: MOMENT, waitForGpu: false })
-    return await createImageBitmap(await toBlob(canvas))
-  } catch {
-    return null
-  } finally {
-    renderer.dispose()
-  }
-}
-
 const ease = (amount: number) => 1 - (1 - amount) ** 3
 
-const paintBackdrop = (ctx: CanvasRenderingContext2D, { image, palette }: Backdrop) => {
+const paintLayer = (ctx: CanvasRenderingContext2D, { image, palette }: Backdrop, days: readonly number[]) => {
   if (image) ctx.drawImage(image, 0, 0, CARD.width, CARD.height)
-  else paintStillBackdrop(ctx, palette)
+  else paintBackdrop(ctx, palette, days)
 }
 
 export const paintFrame = (ctx: CanvasRenderingContext2D, frame: Frame, image: CanvasImageSource | null, { seconds, fade = 0, next }: Moment = {}) => {
   const blend = ease(fade)
-  paintBackdrop(ctx, { image, palette: frame.palette })
+  paintLayer(ctx, { image, palette: frame.palette }, frame.days)
   if (next && blend > 0) {
     ctx.save()
     ctx.globalAlpha = blend
-    paintBackdrop(ctx, next)
+    paintLayer(ctx, next, frame.days)
     ctx.restore()
   }
   ctx.save()

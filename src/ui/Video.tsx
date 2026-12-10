@@ -52,6 +52,7 @@ export function Video({ ui, slides, wrapped, clawd, onCue }: { ui: Copy['ui']; s
     slides.map((slide) => ({
       ops: layoutSlide(slide),
       palette: PALETTES[slide.palette],
+      days: wrapped.calendar.days,
       handle: wrapped.user.login,
       year: wrapped.year,
       clawd: clawd ? portraitFor(slide.id, wrapped) : undefined,
