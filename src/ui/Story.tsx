@@ -13,6 +13,7 @@ import { Scene } from './Scene'
 import { Sheet } from './Sheet'
 import { Sound } from './Sound'
 import { Star } from './Star'
+import { Video } from './Video'
 
 type Sharing = 'idle' | 'busy' | 'saved'
 
@@ -106,6 +107,7 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
       <header className="bar">
         <Star label={ui.star} compact />
         <div>
+          <Video ui={ui} slides={slides} wrapped={wrapped} clawd={clawd.on} onCue={setShareCue} />
           <ClawdToggle label={ui.mascot} on={clawd.on} onToggle={clawd.toggle} />
           <Sound label={ui.sound} />
           <select className="language" aria-label={ui.language} value={locale} onChange={(event) => location.assign(withLocale(event.target.value as Locale))}>

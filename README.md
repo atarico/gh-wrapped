@@ -16,7 +16,7 @@
 
 # git2026
 
-Your year on GitHub, told one screen at a time. Sign in, get a story, share any slide as an image.
+Your year on GitHub, told one screen at a time. Sign in, get a story, share any slide as an image or the whole story as a video.
 
 It reads public activity only and asks GitHub for no permissions.
 
@@ -52,10 +52,11 @@ sign in with GitHub ──▶ read the year with your token ──▶ compute th
 4. **Save.** The document is stored in Postgres. The token is dropped as soon as the story is saved and is never written anywhere.
 5. **Show.** Anyone with the link sees the story at `git2026.com/<login>`. Viewing never touches GitHub.
 6. **Share.** Every story has its own link preview image, drawn on request from the saved story with `satori` and `resvg`.
+7. **Video.** The whole story can leave as one vertical MP4, with the visit's music where the browser can encode AAC audio. It is made in the browser: the same painter draws every frame, WebCodecs encodes them and [Mediabunny](https://mediabunny.dev) packs the file. Nothing is uploaded, and the encoder only loads when you ask for a video.
 
 ### Design choices
 
-- **One layout, one painter.** A slide is data. `layoutSlide` turns it into drawing operations in a 1080 × 1920 space, and the same `paintOps` draws the live screen and the exported image. What you share is what you saw.
+- **One layout, one painter.** A slide is data. `layoutSlide` turns it into drawing operations in a 1080 × 1920 space, and the same `paintOps` draws the live screen, the exported image and every frame of the video. What you share is what you saw.
 - **A shader for the backdrop.** The ring bands are one custom WGSL component on top of [`shaders`](https://shaders.com), running on WebGPU, with a 2D canvas fallback where WebGPU is missing.
 - **Local time, recovered.** GitHub's API returns commit dates in UTC. The author's offset only survives in the raw patch, so the reader samples about 40 patches across the year and applies the nearest offset to each commit.
 - **Private work as counts only.** If your profile shows private contributions, they are included in totals, streaks and the year map as anonymous daily counts. Nothing else about private work is read.
@@ -71,7 +72,7 @@ src/wrapped/    reading GitHub and computing the story
 src/story/      slides, per-language copy, formatting
 src/render/     layout, painting, visuals, theme
 src/scene/      the WGSL backdrop
-src/share/      image export
+src/share/      image and video export
 src/sound/      soundtrack player
 src/ui/         React screens
 ```
@@ -139,7 +140,7 @@ The story has an optional soundtrack, off by default. Each visit plays one of th
 - City In The Rearview
 - Bubbles
 
-The files in `public/audio` are trimmed and lowered in volume. Add `?track=bubbles` to a link to pick one.
+The files in `public/audio` are trimmed and lowered in volume. Add `?track=bubbles` to a link to pick one. The video uses the same track as the visit, even with the sound off.
 
 ## Clawd
 
@@ -159,3 +160,5 @@ If git2026 made you smile, [leave a star](https://github.com/camilocbarrera/git2
 ## License
 
 [MIT](LICENSE)
+
+The video export bundles [Mediabunny](https://github.com/Vanilagy/mediabunny), released under the [MPL-2.0](https://www.mozilla.org/MPL/2.0/).

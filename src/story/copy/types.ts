@@ -19,6 +19,12 @@ export type Copy = {
     mascot: string
     getYours: string
     download: string
+    video: string
+    videoLabel: string
+    videoProgress: (percent: number) => string
+    videoReady: string
+    shareVideo: string
+    videoShared: string
     copyLink: string
     copied: string
     shareOn: (network: string) => string
