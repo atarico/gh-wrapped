@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { portraitFor, reactionFor } from '../mascot/reactions'
 import { layoutSlide } from '../render/layout'
 import { PALETTES } from '../render/theme'
@@ -11,6 +11,7 @@ import { Backdrop } from './Backdrop'
 import { Brand } from './Brand'
 import { Buddy, BuddyToggle, useBuddy, type BuddyCue } from './Buddy'
 import { Links } from './Links'
+import { Pause } from './Pause'
 import { Sheet } from './Sheet'
 import { Sound } from './Sound'
 import { Video } from './Video'
@@ -20,6 +21,9 @@ type Sharing = 'idle' | 'busy' | 'saved'
 const DOWNLOAD = 'M8 2.5v7.5m0 0L5 7m3 3 3-3M3 13h10'
 const SAVED = 'm3.5 8.5 3 3 6-7'
 const BUDDY_HOME = 0.86
+const SLIDE_MS = 7000
+const HOLD_MS = 250
+const INTERACTIVE = 'button, a, select, input, textarea, dialog'
 
 export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Locale; own: boolean }) {
   const { ui } = COPY[locale]
@@ -27,6 +31,11 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
   const slides = useMemo(() => buildSlides(wrapped, locale), [wrapped, locale])
   const [index, setIndex] = useState(0)
   const [sharing, setSharing] = useState<Sharing>('idle')
+  const [paused, setPaused] = useState(false)
+  const [held, setHeld] = useState(false)
+  const [hidden, setHidden] = useState(() => document.hidden)
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const holding = useRef(false)
   const [shareCue, setShareCue] = useState<BuddyCue | null>(null)
   const buddy = useBuddy()
   const slide = slides[index] ?? slides[0]
@@ -41,14 +50,55 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
     [slides.length],
   )
 
+  const togglePause = useCallback(() => setPaused((current) => !current), [])
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowRight' || event.key === ' ') move(1)
+      const target = event.target instanceof Element ? event.target : null
+      if (target?.closest('dialog')) return
+      if (event.key === 'ArrowRight') move(1)
       if (event.key === 'ArrowLeft') move(-1)
+      if (event.key === ' ' && !target?.closest(INTERACTIVE)) {
+        event.preventDefault()
+        togglePause()
+      }
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
-  }, [move])
+  }, [move, togglePause])
+
+  useEffect(() => {
+    const onVisibility = () => setHidden(document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
+  useEffect(() => () => clearTimeout(holdTimer.current), [])
+
+  const startHold = () => {
+    holding.current = false
+    clearTimeout(holdTimer.current)
+    holdTimer.current = setTimeout(() => {
+      holding.current = true
+      setHeld(true)
+    }, HOLD_MS)
+  }
+
+  const endHold = () => {
+    clearTimeout(holdTimer.current)
+    setHeld(false)
+  }
+
+  const tap = (step: number) => {
+    if (holding.current) {
+      holding.current = false
+      return
+    }
+    move(step)
+  }
+
+  const holdHandlers = { onPointerDown: startHold, onPointerUp: endHold, onPointerCancel: endHold, onPointerLeave: endHold, onContextMenu: (event: React.SyntheticEvent) => event.preventDefault(), onMouseDown: (event: React.SyntheticEvent) => event.preventDefault() }
+  const running = !paused && !held && !hidden
 
   if (!slide) return null
 
@@ -78,13 +128,13 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
       <p className="sr-only" aria-live="polite">
         {slideText(slide)}
       </p>
-      <ol className="progress" aria-label={ui.story(index + 1, slides.length)}>
+      <ol className="progress" aria-label={ui.story(index + 1, slides.length)} data-running={running} style={{ '--slide-ms': `${SLIDE_MS}ms` } as React.CSSProperties}>
         {slides.map((item, position) => (
-          <li key={item.id} data-done={position <= index} />
+          <li key={item.id} data-state={position < index ? 'done' : position === index ? 'active' : 'todo'} onAnimationEnd={position === index ? () => move(1) : undefined} />
         ))}
       </ol>
-      <button type="button" className="zone zone-back" aria-label={ui.previous} onClick={() => move(-1)} />
-      <button type="button" className="zone zone-next" aria-label={ui.next} onClick={() => move(1)} />
+      <button type="button" className="zone zone-back" aria-label={ui.previous} onClick={() => tap(-1)} {...holdHandlers} />
+      <button type="button" className="zone zone-next" aria-label={ui.next} onClick={() => tap(1)} {...holdHandlers} />
       {buddy.on && <Buddy cue={cue} home={BUDDY_HOME} place="story" />}
       <footer className="actions">
         {own ? (
@@ -110,6 +160,7 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
         <div>
           <Video ui={ui} slides={slides} wrapped={wrapped} buddy={buddy.on} onCue={setShareCue} />
           <BuddyToggle label={ui.mascot} on={buddy.on} onToggle={buddy.toggle} />
+          <Pause label={ui.pause} paused={paused} onToggle={togglePause} />
           <Sound label={ui.sound} />
           <select className="language" aria-label={ui.language} value={locale} onChange={(event) => location.assign(withLocale(event.target.value as Locale))}>
             {LOCALES.map((option) => (

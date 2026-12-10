@@ -13,6 +13,7 @@ export const en: Copy = {
     signIn: 'Sign in with GitHub',
     consent: 'We only read your public activity.',
     sound: 'Music',
+    pause: 'Pause',
     mascot: 'Show the mascot',
     madeBy: 'Made by',
     notAffiliated: 'Not affiliated with GitHub',

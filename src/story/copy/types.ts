@@ -15,6 +15,7 @@ export type Copy = {
     signIn: string
     consent: string
     sound: string
+    pause: string
     mascot: string
     madeBy: string
     notAffiliated: string

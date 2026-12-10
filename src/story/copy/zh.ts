@@ -13,6 +13,7 @@ export const zh: Copy = {
     signIn: '使用 GitHub 登录',
     consent: '我们只读取你的公开活动。',
     sound: '音乐',
+    pause: '暂停',
     mascot: '显示吉祥物',
     madeBy: '作者',
     notAffiliated: '与 GitHub 无关联',

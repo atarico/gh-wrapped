@@ -13,6 +13,7 @@ export const ja: Copy = {
     signIn: 'GitHub でサインイン',
     consent: '公開されているアクティビティだけを読み取ります。',
     sound: '音楽',
+    pause: '一時停止',
     mascot: 'マスコットを表示',
     madeBy: '作者',
     notAffiliated: 'GitHub とは提携していません',
