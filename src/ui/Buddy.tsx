@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Companion, type Cue } from '../mascot/companion'
-import { bodyPaint, COLUMNS, FLAG, ROWS } from '../mascot/sprite'
+import { bodyPaint, COLUMNS, FLAG, propPaint, ROWS, type Prop } from '../mascot/sprite'
 
 const KEY = 'gh-wrapped:buddy'
 
@@ -44,6 +44,17 @@ const SPARKS = [
   [58, -20, -0.5, 1.25],
 ] as const
 
+function PropSprite({ prop, className }: { prop: Prop; className: string }) {
+  const { paint, columns, rows } = propPaint(prop)
+  return (
+    <svg className={className} viewBox={`0 0 ${columns} ${rows}`} shapeRendering="crispEdges" style={{ width: `calc(var(--cell) * ${columns})`, height: `calc(var(--cell) * ${rows})` }}>
+      {paint.map(({ fill, d }) => (
+        <path key={d} fill={fill} d={d} />
+      ))}
+    </svg>
+  )
+}
+
 export function Buddy({ cue, home, place }: { cue: BuddyCue; home: number; place: 'gate' | 'story' }) {
   const root = useRef<HTMLDivElement>(null)
   const companion = useRef<Companion | null>(null)
@@ -73,6 +84,13 @@ export function Buddy({ cue, home, place }: { cue: BuddyCue; home: number; place
         ))}
       </span>
       <span className="buddy-emote" />
+      <span className="buddy-lens">
+        <PropSprite prop="lens" className="buddy-prop" />
+      </span>
+      <span className="buddy-computer">
+        <PropSprite prop="computerA" className="buddy-prop" />
+        <PropSprite prop="computerB" className="buddy-prop buddy-type" />
+      </span>
       <div className="buddy-body">
         <svg className="buddy-flag" viewBox={`0 0 ${FLAG.columns} ${FLAG.rows}`} shapeRendering="crispEdges" />
         <svg className="buddy-sprite" viewBox={`0 0 ${COLUMNS} ${ROWS}`} shapeRendering="crispEdges" />

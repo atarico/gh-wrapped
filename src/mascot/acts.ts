@@ -14,6 +14,7 @@ export type Script = {
   works: Span[]
   flags: Span[]
   breathes: Span[]
+  search: 'off' | 'loop' | 'still'
   waving: boolean
   loop: boolean
 }
@@ -33,6 +34,7 @@ export type Pose = {
   emote: Emote | null
   flag: number
   sparks: boolean
+  search: 'peer' | 'type' | null
 }
 
 export const HOP = 0.42
@@ -42,6 +44,10 @@ export const WALK = 0.24
 const SPRINT = 0.55
 const BEAT = 0.56
 const BREATH = 2.4
+const SEARCH_BEAT = 1.8
+const TYPE_FPS = 9
+const TYPE_BOUNCE = 0.7
+const PEER_LIFT = 0.5
 
 const blank = (seconds: number, x: number, extra: Partial<Script> = {}): Script => ({
   seconds,
@@ -55,6 +61,7 @@ const blank = (seconds: number, x: number, extra: Partial<Script> = {}): Script 
   works: [],
   flags: [],
   breathes: [],
+  search: 'off',
   waving: true,
   loop: false,
   ...extra,
@@ -255,6 +262,9 @@ export const work =
   (x) =>
     blank(beats * BEAT, x, { faces: [[0, 'focus']], works: [[0, beats * BEAT]], loop })
 
+export const searching: Step = (x) =>
+  blank(SEARCH_BEAT * 2, x, { faces: [[0, 'focus']], search: 'loop', loop: true })
+
 export const done: Step = (x) =>
   blank(2.6, x, {
     hops: [[0.04, 2]],
@@ -306,6 +316,7 @@ export const calm = (script: Script): Script => ({
   shakes: [],
   works: [],
   breathes: [],
+  search: script.search === 'loop' ? 'still' : script.search,
   waving: false,
 })
 
@@ -318,6 +329,7 @@ export const isStill = (script: Script) =>
   !script.works.length &&
   !script.flags.length &&
   !script.breathes.length &&
+  script.search !== 'loop' &&
   !script.emotes.length
 
 const positionAt = (path: Script['path'], t: number) => {
@@ -362,11 +374,18 @@ export const poseAt = (script: Script, time: number): Pose => {
       legs = 'tucked'
     }
   }
+  let search: Pose['search'] = null
+  if (script.search !== 'off') {
+    search = script.search === 'loop' && t >= SEARCH_BEAT ? 'type' : 'peer'
+    if (search === 'peer') lift += PEER_LIFT
+    else if (Math.floor(t * TYPE_FPS) % 2) lift += TYPE_BOUNCE
+  }
   const breathing = script.breathes.find((span) => within(t, span))
   if (breathing) sy *= 1 - 0.035 * (0.5 - 0.5 * Math.cos((2 * Math.PI * (t - breathing[0])) / BREATH))
   const shaking = script.shakes.some((span) => within(t, span))
   const holding = script.flags.find((span) => within(t, span))
-  const face = script.faces.reduce<Face>((current, [from, next]) => (from <= t ? next : current), script.faces[0]?.[1] ?? 'neutral')
+  const scripted = script.faces.reduce<Face>((current, [from, next]) => (from <= t ? next : current), script.faces[0]?.[1] ?? 'neutral')
+  const face = search === 'type' ? 'neutral' : scripted
   return {
     x,
     lift,
@@ -380,5 +399,6 @@ export const poseAt = (script: Script, time: number): Pose => {
     emote: script.emotes.find((emote) => t >= emote.from && t < emote.to)?.kind ?? null,
     flag: holding ? (script.waving ? Math.floor((t - holding[0]) * 7) % FLAG.frames : 0) : -1,
     sparks: Boolean(working),
+    search,
   }
 }

@@ -8,6 +8,7 @@ import {
   love,
   poseAt,
   sad,
+  searching,
   sleep,
   startle,
   walk,
@@ -46,8 +47,8 @@ export class Companion {
   private heading: 1 | -1 = 1
   private gaze: -1 | 0 | 1 = 0
   private pose: Pose | null = null
-  private drawn = { look: '', flag: '', emote: '', transform: '' }
-  private resting: 'idle' | 'work' = 'idle'
+  private drawn = { look: '', flag: '', emote: '', transform: '', search: '' }
+  private resting: 'idle' | 'work' | 'search' = 'idle'
   private busy = false
   private entered = false
   private asleep = false
@@ -80,8 +81,9 @@ export class Companion {
 
   cue(cue: Cue) {
     this.asleep = false
-    this.resting = cue === 'work' || cue === 'search' ? 'work' : 'idle'
-    if (cue === 'work' || cue === 'search') return this.play([work(8, true)], CENTRE)
+    this.resting = cue === 'work' || cue === 'search' ? cue : 'idle'
+    if (cue === 'work') return this.play([work(8, true)], CENTRE)
+    if (cue === 'search') return this.play([searching], CENTRE)
     if (cue === 'done') return this.play([done])
     if (cue === 'greet') return this.play([cheer])
     if (cue === 'sad') return this.play([sad])
@@ -101,10 +103,16 @@ export class Companion {
     let step = this.queue.shift()
     if (!step) {
       this.busy = false
-      this.queue = this.resting === 'work' ? [work(8, true)] : idleRound(this.home, this.calm)
+      this.queue = this.restingRound()
       step = this.queue.shift() as Step
     }
     this.run(step)
+  }
+
+  private restingRound(): Step[] {
+    if (this.resting === 'work') return [work(8, true)]
+    if (this.resting === 'search') return [searching]
+    return idleRound(this.home, this.calm)
   }
 
   private run(step: Step) {
@@ -153,6 +161,12 @@ export class Companion {
     if (flag !== this.drawn.flag) {
       this.drawn.flag = flag
       this.flag.innerHTML = flag ? flagMarkup(flag as `${number}`) : ''
+    }
+    const search = pose.search ?? ''
+    if (search !== this.drawn.search) {
+      this.drawn.search = search
+      if (search) this.root.dataset.search = search
+      else delete this.root.dataset.search
     }
     const emote = pose.emote ?? ''
     if (emote !== this.drawn.emote) {

@@ -1,3 +1,4 @@
+import type { Stage } from '../../wrapped/progress'
 import type { ArchetypeId } from '../../wrapped/types'
 
 export type TrailKind = 'issues' | 'pulls' | 'reviews'
@@ -36,6 +37,9 @@ export type Copy = {
     copied: string
     shareText: (year: number) => string
     making: string
+    progress: string
+    stages: Record<Stage, string>
+    repos: (done: number, total: number) => string
     failed: string
     missing: (login: string) => string
   }

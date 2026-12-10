@@ -22,6 +22,9 @@ const COLORS: Record<string, string> = {
   w: '#e6edf3',
   n: '#30363d',
   s: '#8b949e',
+  g: '#c9d1d9',
+  G: '#bf8700',
+  q: '#79c0ff55',
 }
 
 export const COLUMNS = 22
@@ -110,6 +113,46 @@ const EMOTES: Record<Emote, string[]> = {
   alert: ['kkk', 'kzk', 'kzk', 'kzk', 'kkk', 'kzk', 'kkk'],
 }
 
+const PROPS = {
+  lens: [
+    '...ggggg...',
+    '..gqqqqqg..',
+    '.gqBBqqqqg.',
+    '.gqBqqqqqg.',
+    '.gqqqqqqqg.',
+    '.gqqqqqqqg.',
+    '.gqqqqqqqg.',
+    '..gqqqqqg..',
+    '...gggggG..',
+    '........GG.',
+    '.........GG',
+  ],
+  computerA: [
+    '..ssssssssssss..',
+    '..seeeeeeeeees..',
+    '..shhhheeeeees..',
+    '..seebbbbeeees..',
+    '..seeoooooeees..',
+    '..syyeeeeeeees..',
+    '..seeeeeeeeees..',
+    'ssssssssssssssss',
+    '.nnnnnnnnnnnnnn.',
+  ],
+  computerB: [
+    '..ssssssssssss..',
+    '..seeeeeeeeees..',
+    '..shhhhhhheees..',
+    '..seebbbeeeees..',
+    '..seeooooeeees..',
+    '..syyyyyeeeees..',
+    '..seeeeeeeeees..',
+    'ssssssssssssssss',
+    '.nnnnnnnnnnnnnn.',
+  ],
+} as const
+
+export type Prop = keyof typeof PROPS
+
 export const FLAG = { columns: 8, rows: 12, frames: 4, left: 19, top: -4 } as const
 
 export const EMOTE = { left: 15, gap: 1 } as const
@@ -185,3 +228,8 @@ export const emoteMarkup = cached((emote: Emote) => {
   const { paint, columns, rows } = emotePaint(emote)
   return `<svg viewBox="0 0 ${columns} ${rows}" shape-rendering="crispEdges" style="width:calc(var(--cell) * ${columns});height:calc(var(--cell) * ${rows})">${markup(paint)}</svg>`
 })
+
+export const propPaint = (prop: Prop) => {
+  const rows = PROPS[prop]
+  return { paint: paintOf(rows), columns: Math.max(...rows.map((row) => row.length)), rows: rows.length }
+}
