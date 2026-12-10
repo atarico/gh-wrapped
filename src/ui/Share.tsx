@@ -14,7 +14,7 @@ import type { BuddyCue } from './Buddy'
 import { linkedinIntent, xIntent } from './intents'
 
 type Scope = 'slide' | 'story'
-type Destination = 'instagram' | 'linkedin' | 'x' | 'link'
+type Destination = 'instagram' | 'linkedin' | 'x' | 'link' | 'download'
 type Task =
   | { status: 'idle' }
   | { status: 'busy'; percent: number | null }
@@ -45,6 +45,7 @@ const INSTAGRAM =
 const LINKEDIN =
   'M2 5.7h2.6V14H2Zm1.3-4.2a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM6.2 5.7h2.5v1.1c.4-.7 1.3-1.3 2.6-1.3 2.7 0 3.2 1.7 3.2 4V14h-2.6v-4c0-1 0-2.2-1.3-2.2S9 8.8 9 9.9V14H6.2Z'
 const X = 'M12.6 1.5h2.2l-4.8 5.5 5.7 7.5h-4.5L7.7 9.9l-4 4.6H1.5l5.2-5.9L1.2 1.5h4.6l3.2 4.2Zm-.8 11.7h1.2L5 2.8H3.7Z'
+const DOWNLOAD = 'M8 2.5v7.5m0 0L5 7m3 3 3-3M3 13h10'
 const LINK =
   'M6.9 9.1a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.7.7M9.1 6.9a3 3 0 0 0-4.2 0L2.6 9.2a3 3 0 0 0 4.2 4.2l.7-.7'
 
@@ -53,6 +54,7 @@ const DESTINATIONS: { id: Destination; name: string; path: string; stroke: boole
   { id: 'linkedin', name: 'LinkedIn', path: LINKEDIN, stroke: false },
   { id: 'x', name: 'X', path: X, stroke: false },
   { id: 'link', name: '', path: LINK, stroke: true },
+  { id: 'download', name: '', path: DOWNLOAD, stroke: true },
 ]
 
 export const ShareIcon = () => (
@@ -127,7 +129,7 @@ function Body({ ui, slides, slide, wrapped, own, buddy, onClose, onCue }: Omit<P
       if (shareable(file)) setTask({ status: 'ready', file, destination })
       else await hand(file, destination)
     } catch {
-      if (controller.signal.aborted) return
+      if (controller.signal.aborted) return setTask({ status: 'idle' })
       setTask({ status: 'failed' })
       onCue({ id: `failed:${Date.now()}`, act: [] })
     } finally {
@@ -172,8 +174,8 @@ function Body({ ui, slides, slide, wrapped, own, buddy, onClose, onCue }: Omit<P
         </fieldset>
       )}
       <ul className="destinations">
-        {DESTINATIONS.map(({ id, name, path, stroke }) => {
-          const label = id === 'link' ? ui.copyLink : name
+        {DESTINATIONS.filter(({ id }) => id !== 'download' || !native).map(({ id, name, path, stroke }) => {
+          const label = id === 'link' ? ui.copyLink : id === 'download' ? ui.download : name
           const icon = (
             <svg viewBox="0 0 16 16" aria-hidden data-stroke={stroke}>
               <path d={path} />

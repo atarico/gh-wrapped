@@ -29,6 +29,7 @@ export const zh: Copy = {
     videoProgress: (percent) => `视频 ${percent}%`,
     videoReady: '视频已生成',
     copyLink: '复制链接',
+    download: '下载',
     copied: '链接已复制',
     shareText: (year) => `我的 ${year} GitHub 年度回顾`,
     making: '正在读取你的一年…',

@@ -93,11 +93,11 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
   const holdHandlers = { onPointerDown: startHold, onPointerUp: endHold, onPointerCancel: endHold, onPointerLeave: endHold, onContextMenu: (event: React.SyntheticEvent) => event.preventDefault(), onMouseDown: (event: React.SyntheticEvent) => event.preventDefault() }
   const running = !paused && !held && !hidden && !shareOpen
 
+  const closeShare = useCallback(() => setShareOpen(false), [])
+
   if (!slide) return null
 
   const cue: BuddyCue = shareCue ?? { id: `slide:${slide.id}`, act: reactionFor(slide.id, wrapped, BUDDY_HOME) }
-
-  const closeShare = useCallback(() => setShareOpen(false), [])
 
   return (
     <main className="stage" style={{ '--accent': palette.accent } as React.CSSProperties}>
