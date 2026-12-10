@@ -31,6 +31,7 @@ export type Copy = {
     videoProgress: (percent: number) => string
     videoReady: string
     copyLink: string
+    star: string
     download: string
     copied: string
     shareText: (year: number) => string

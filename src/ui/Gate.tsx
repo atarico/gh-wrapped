@@ -4,6 +4,7 @@ import { LOCALES, LOCALE_NAMES, withLocale, type Locale } from '../story/locale'
 import { Buddy, buddyShown } from './Buddy'
 import { Backdrop, demoDays } from './Backdrop'
 import { Brand } from './Brand'
+import { Star } from './Star'
 
 const SAMPLES = [1, 2, 3]
 const BUDDY_HOME = 0.78
@@ -40,6 +41,7 @@ export function Gate({ ui, locale, line, busy, mood }: Props) {
                 </a>
               ))}
             </nav>
+            <Star label={ui.star} />
             <p className="credit">
               {ui.madeBy} <a href={AUTHOR.url} target="_blank" rel="noreferrer">@{AUTHOR.handle}</a> · {ui.notAffiliated}
             </p>

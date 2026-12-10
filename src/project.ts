@@ -1,3 +1,8 @@
+export const REPOSITORY = {
+  url: 'https://github.com/atarico/gh-wrapped',
+  api: 'https://api.github.com/repos/atarico/gh-wrapped',
+} as const
+
 export const LOGIN = /^[a-z\d](?:[a-z\d-]{0,38})$/i
 
 export const storyUrl = (login: string, site = location.origin) => `${site}/${login.toLowerCase()}`

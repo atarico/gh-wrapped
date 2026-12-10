@@ -29,6 +29,7 @@ export const ja: Copy = {
     videoProgress: (percent) => `動画 ${percent}%`,
     videoReady: '動画ができました',
     copyLink: 'リンクをコピー',
+    star: 'スターで応援してください',
     download: 'ダウンロード',
     copied: 'リンクをコピーしました',
     shareText: (year) => `私の ${year} 年 GitHub まとめ`,

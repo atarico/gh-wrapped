@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/atarico/gh-wrapped/stargazers"><img src="https://img.shields.io/github/stars/atarico/gh-wrapped?style=flat&color=238636&labelColor=0d1117" alt="GitHub stars" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-238636?style=flat&labelColor=0d1117" alt="MIT license" /></a>
   <img src="https://img.shields.io/badge/languages-en%20%C2%B7%20es%20%C2%B7%20pt%20%C2%B7%20zh%20%C2%B7%20ja-238636?style=flat&labelColor=0d1117" alt="Five languages" />
 </p>
@@ -145,6 +146,10 @@ The browser language picks one, and `?lang=es` overrides it. To add a language, 
 - Fonts: [Mona Sans](https://github.com/github/mona-sans), [Hubot Sans](https://github.com/github/hubot-sans) and [Monaspace](https://github.com/githubnext/monaspace) by GitHub, under the [SIL Open Font License 1.1](https://openfontlicense.org).
 - Video: [Mediabunny](https://github.com/Vanilagy/mediabunny), under the [MPL-2.0](https://www.mozilla.org/MPL/2.0/).
 - Inspired by [git2026](https://github.com/camilocbarrera/git2026).
+
+## Support
+
+If gh-wrapped made you smile, [leave us a star](https://github.com/atarico/gh-wrapped). It helps other people find it.
 
 ## License
 

@@ -29,6 +29,7 @@ export const es: Copy = {
     videoProgress: (percent) => `Video ${percent}%`,
     videoReady: 'Tu video está listo',
     copyLink: 'Copiar enlace',
+    star: 'Déjanos una estrella',
     download: 'Descargar',
     copied: 'Enlace copiado',
     shareText: (year) => `Mi ${year} en GitHub`,

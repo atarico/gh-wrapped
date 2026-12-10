@@ -8,6 +8,7 @@ import { buildSlides, slideText } from '../story/slides'
 import type { Wrapped } from '../wrapped/types'
 import { Backdrop } from './Backdrop'
 import { Brand } from './Brand'
+import { Star } from './Star'
 import { Buddy, BuddyToggle, useBuddy, type BuddyCue } from './Buddy'
 import { Pause } from './Pause'
 import { Share, ShareIcon } from './Share'
@@ -133,7 +134,10 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
       </footer>
       <Share ui={ui} slides={slides} slide={slide} wrapped={wrapped} own={own} buddy={buddy.on} open={shareOpen} onClose={closeShare} onCue={setShareCue} />
       <header className="bar">
-        <Brand />
+        <div>
+          <Brand />
+          <Star label={ui.star} compact />
+        </div>
         <div>
           <BuddyToggle label={ui.mascot} on={buddy.on} onToggle={buddy.toggle} />
           <Pause label={ui.pause} paused={paused} onToggle={togglePause} />
