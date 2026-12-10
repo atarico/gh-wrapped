@@ -1,0 +1,19 @@
+import { CARD } from '../render/theme'
+import { FPS } from './timeline'
+
+export const PROFILES = ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']
+
+let checked: Promise<boolean> | null = null
+
+const accepts = (codec: string) =>
+  VideoEncoder.isConfigSupported({ codec, width: CARD.width, height: CARD.height, framerate: FPS }).then(
+    ({ supported }) => supported === true,
+    () => false,
+  )
+
+const firstAccepted = async () => {
+  for (const codec of PROFILES) if (await accepts(codec)) return true
+  return false
+}
+
+export const videoSupported = (): Promise<boolean> => (checked ??= typeof VideoEncoder === 'undefined' ? Promise.resolve(false) : firstAccepted())
