@@ -6,12 +6,13 @@ const STAGGER = 0.16
 const RISE = 0.7
 const DRIFT = 28
 const SETTLED = 10
-const CHIP = { pad: 22, height: 1.7 }
+const CHIP = { pad: 22, height: 1.7, fill: 0.1, stroke: 0.45 }
 const PANEL_RADIUS = 24
 const GRID = { cell: 32, pitch: 40, rows: 7, margin: 44, radius: 7, fade: 0.78 }
 const MARK = { cell: 12, gap: 4, radius: 3, levels: [1, 3, 4, 0, 2, 3, 1, 0, 2] }
 const FOOTER = { size: 26, gap: 18 }
 const SUBTLE = '#6e7681'
+const QUARTILES = [0.25, 0.5, 0.75]
 
 const TONES: Record<Tone, (palette: Palette) => string> = {
   accent: (palette) => palette.accent,
@@ -34,10 +35,10 @@ const paintText = (ctx: CanvasRenderingContext2D, op: TextOp, palette: Palette) 
     const height = op.size * CHIP.height
     ctx.beginPath()
     ctx.roundRect(op.x, op.y - height / 2, ctx.measureText(op.text).width + CHIP.pad * 2, height, height / 2)
-    ctx.fillStyle = alpha(color, 0.1)
+    ctx.fillStyle = alpha(color, CHIP.fill)
     ctx.fill()
     ctx.lineWidth = 2
-    ctx.strokeStyle = alpha(color, 0.45)
+    ctx.strokeStyle = alpha(color, CHIP.stroke)
     ctx.stroke()
   }
   ctx.fillStyle = color
@@ -107,7 +108,7 @@ export const paintFooter = (ctx: CanvasRenderingContext2D, palette: Palette, han
 
 const levelsOf = (days: readonly number[]) => {
   const active = days.filter((count) => count > 0).sort((a, b) => a - b)
-  const limits = [0.25, 0.5, 0.75].map((share) => active[Math.floor(share * (active.length - 1))] ?? 0)
+  const limits = QUARTILES.map((share) => active[Math.floor(share * (active.length - 1))] ?? 0)
   return (count: number) => (count > 0 ? 1 + limits.filter((limit) => count > limit).length : 0)
 }
 

@@ -8,13 +8,16 @@ const DEMO_DAYS = 378
 const QUIET = 3
 const WEEK = 7
 const BUSIEST = 9
+const MULTIPLIER = 1103515245
+const INCREMENT = 12345
+const MODULUS = 2147483648
 
 const ease = (amount: number) => 1 - (1 - amount) ** 3
 
 export const demoDays = (): number[] => {
   let state = SEED
   return Array.from({ length: DEMO_DAYS }, () => {
-    state = (state * 1103515245 + 12345) % 2147483648
+    state = (state * MULTIPLIER + INCREMENT) % MODULUS
     return state % WEEK < QUIET ? 0 : state % BUSIEST
   })
 }
