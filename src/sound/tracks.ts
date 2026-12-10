@@ -24,7 +24,9 @@ export const TRACKS: readonly Track[] = [
   },
 ]
 
-export const pickTrack = (): Track => {
+const pickTrack = (): Track => {
   const asked = new URLSearchParams(location.search).get('track')
   return TRACKS.find((track) => track.id === asked) ?? (TRACKS[Math.floor(Math.random() * TRACKS.length)] as Track)
 }
+
+export const sessionTrack = pickTrack()
