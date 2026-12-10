@@ -60,6 +60,7 @@ export const pt: Copy = {
     usual: 'Vamos começar do começo',
     title: (day, time) => `${day}, ${time}`,
     caption: (year) => `Seu primeiro commit de ${year}.`,
+    since: (year, day) => `Seu primeiro commit público de ${year}. Seu ano começou antes, em ${day}, com trabalho privado, issues ou pull requests.`,
   },
   year: {
     eyebrow: 'Seu ano, dia a dia',

@@ -38,6 +38,8 @@ export const createFormat = (locale: Locale, region: string) => {
 
 export const localHour = (at: number, offset: number) => shifted(at, offset).getUTCHours()
 
+export const localDay = (at: number, offset: number, year: number) => Math.floor((shifted(at, offset).getTime() - Date.UTC(year, 0, 1)) / DAY_MS)
+
 export const monthTotals = (year: number, days: number[]): number[] => {
   const totals = Array.from({ length: 12 }, () => 0)
   days.forEach((value, index) => {

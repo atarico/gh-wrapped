@@ -2,7 +2,7 @@ import type { PaletteId } from '../render/theme'
 import type { ArchetypeId, Wrapped } from '../wrapped/types'
 import { COPY, type Copy } from './copy'
 import type { TrailKind } from './copy/types'
-import { capitalised, createFormat, firstName, localHour, monthTotals, type Format } from './format'
+import { capitalised, createFormat, firstName, localDay, localHour, monthTotals, type Format } from './format'
 import { regionOf, type Locale } from './locale'
 
 export type Block =
@@ -50,6 +50,8 @@ const introSlide = ({ wrapped, copy, format }: Scene): Slide => {
 const firstSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
   const { firstCommit: first, year } = wrapped
   if (!first) return []
+  const started = wrapped.calendar.days.findIndex((count) => count > 0)
+  const earlier = started >= 0 && started < localDay(first.at, first.offset, year)
   return [
     {
       id: 'first-commit',
@@ -58,7 +60,7 @@ const firstSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
         { kind: 'eyebrow', text: localHour(first.at, first.offset) < 6 ? copy.first.early : copy.first.usual },
         { kind: 'title', text: copy.first.title(format.day(first.at, first.offset), format.time(first.at, first.offset)) },
         { kind: 'commit', message: first.message, sha: first.sha.slice(0, 7), repo: first.repo },
-        { kind: 'caption', text: copy.first.caption(year) },
+        { kind: 'caption', text: earlier ? copy.first.since(year, format.day(Date.UTC(year, 0, 1 + started), 0)) : copy.first.caption(year) },
       ],
     },
   ]

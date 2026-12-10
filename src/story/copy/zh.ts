@@ -60,6 +60,7 @@ export const zh: Copy = {
     usual: '先从头说起',
     title: (day, time) => `${day} ${time}`,
     caption: (year) => `你 ${year} 年的第一次提交。`,
+    since: (year, day) => `这是你 ${year} 年的第一个公开提交。你的这一年其实更早开始：${day}，在私有仓库、issue 或 pull request 里。`,
   },
   year: {
     eyebrow: '你的一年，逐日回看',

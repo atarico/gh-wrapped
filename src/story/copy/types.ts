@@ -44,7 +44,7 @@ export type Copy = {
     missing: (login: string) => string
   }
   intro: { title: (name: string, year: number) => string; line: (contributions: string, hidden: string | null) => string }
-  first: { early: string; usual: string; title: (day: string, time: string) => string; caption: (year: number) => string }
+  first: { early: string; usual: string; title: (day: string, time: string) => string; caption: (year: number) => string; since: (year: number, day: string) => string }
   year: { eyebrow: string; title: (days: string) => string; caption: (day: string, contributions: string) => string }
   streak: { eyebrow: string; title: (days: string) => string; caption: (from: string, to: string) => string }
   month: { eyebrow: string; title: (month: string) => string; caption: (most: string, month: string, typical: string) => string }

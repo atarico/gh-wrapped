@@ -60,6 +60,7 @@ export const ja: Copy = {
     usual: 'まずは最初から',
     title: (day, time) => `${day} ${time}`,
     caption: (year) => `${year}年の最初のコミット。`,
+    since: (year, day) => `${year}年最初の公開コミット。実は${day}から、非公開の作業や Issue、プルリクエストで動き出していました。`,
   },
   year: {
     eyebrow: 'あなたの 1 年を 1 日ずつ',
