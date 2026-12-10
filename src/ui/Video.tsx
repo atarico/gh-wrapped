@@ -26,6 +26,7 @@ export function Video({ ui, slides, wrapped, clawd, onCue }: { ui: Copy['ui']; s
   const [failed, setFailed] = useState(false)
   const running = useRef<AbortController | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const delivering = useRef(false)
 
   useEffect(() => {
     let mounted = true
@@ -57,7 +58,9 @@ export function Video({ ui, slides, wrapped, clawd, onCue }: { ui: Copy['ui']; s
     }))
 
   const hand = async (file: File) => {
-    const outcome = await deliver(file)
+    if (delivering.current) return
+    delivering.current = true
+    const outcome = await deliver(file).finally(() => (delivering.current = false))
     if (outcome === 'cancelled') return
     setFilming({ status: 'done', outcome })
     later(DONE_MS, () => setFilming({ status: 'idle' }))
@@ -76,6 +79,7 @@ export function Video({ ui, slides, wrapped, clawd, onCue }: { ui: Copy['ui']; s
         { frames: frames(), name: `git2026-${wrapped.user.login}-${wrapped.year}` },
         { signal: controller.signal, onProgress: (amount) => setFilming({ status: 'busy', percent: Math.floor(amount * 100) }) },
       )
+      controller.signal.throwIfAborted()
       onCue({ id: `filmed:${Date.now()}`, act: 'done' })
       if (shareable(file)) setFilming({ status: 'ready', file })
       else await hand(file)
