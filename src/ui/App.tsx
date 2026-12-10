@@ -6,7 +6,7 @@ import { applyScript } from '../render/theme'
 import { COPY } from '../story/copy'
 import { detectLocale } from '../story/locale'
 import { slideImages } from '../story/slides'
-import { advance, emptyProgress } from '../wrapped/progress'
+import { advance, complete, emptyProgress } from '../wrapped/progress'
 import type { Progress, StoryEvent } from '../wrapped/progress'
 import type { Wrapped } from '../wrapped/types'
 import { buddyShown } from './Buddy'
@@ -82,7 +82,7 @@ const make = async (onProgress: (progress: Progress) => void): Promise<State> =>
     if (outcome.status !== 'failed') return
     if (event.type === 'ready') {
       claim(event.login)
-      outcome = { status: 'made', login: event.login, progress }
+      outcome = { status: 'made', login: event.login, progress: complete(progress) }
       return
     }
     progress = advance(progress, event)

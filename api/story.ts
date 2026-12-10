@@ -44,7 +44,9 @@ export async function POST(request: Request): Promise<Response> {
       } catch {
         send({ type: 'failed' })
       }
-      if (listening) controller.close()
+      if (!listening) return
+      listening = false
+      controller.close()
     },
     cancel() {
       listening = false

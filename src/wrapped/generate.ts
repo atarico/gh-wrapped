@@ -36,8 +36,7 @@ export const generateWrapped = async (token: string, login: string, year: number
   ])
   const total = profile.repos.length
   let completed = 0
-  if (total === 0) onStage('commits', 1, 1)
-  else onStage('commits', 0, total)
+  onStage('commits', 0, total)
   const histories = await pooled(profile.repos, PARALLEL_REPOS, (repo) =>
     fetchCommits(graph, repo.name, profile.id, window)
       .catch(() => [])

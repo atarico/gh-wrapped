@@ -1,6 +1,6 @@
 import { PALETTES } from '../render/theme'
 import type { Copy } from '../story/copy'
-import { finished, fraction, STAGES, type Progress } from '../wrapped/progress'
+import { STAGES, finished, fraction, started, type Progress } from '../wrapped/progress'
 import { LOCALES, LOCALE_NAMES, withLocale, type Locale } from '../story/locale'
 import { Buddy, buddyShown } from './Buddy'
 import { Backdrop, demoDays } from './Backdrop'
@@ -67,7 +67,7 @@ function GhostCard({ card, written }: { card: number; written: number }) {
 
 function Loading({ ui, progress }: { ui: Copy['ui']; progress: Progress }) {
   const percent = Math.round(fraction(progress) * PERCENT)
-  const active = STAGES.find((stage) => progress[stage].total > 0 && !finished(progress[stage]))
+  const active = STAGES.find((stage) => started(progress[stage]) && !finished(progress[stage]))
   return (
     <div className="loading">
       <div className="gauge">
@@ -88,7 +88,7 @@ function Loading({ ui, progress }: { ui: Copy['ui']; progress: Progress }) {
       <ol className="stages">
         {STAGES.map((stage) => {
           const step = progress[stage]
-          const state = finished(step) ? 'done' : step.total > 0 ? 'active' : 'pending'
+          const state = finished(step) ? 'done' : started(step) ? 'active' : 'pending'
           return (
             <li key={stage} data-state={state} aria-current={state === 'active' ? 'step' : undefined}>
               <span className="stage-mark" aria-hidden />
