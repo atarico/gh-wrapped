@@ -1,7 +1,7 @@
 import { readStory } from '../server/stories.js'
 import { LOGIN, storyUrl } from '../src/project.js'
 
-const PREVIEW_VERSION = 2
+const PREVIEW_VERSION = 3
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 

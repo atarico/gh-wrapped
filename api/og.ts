@@ -20,6 +20,9 @@ const MARK_CELL = 8
 const MARK_GAP = 3
 const MARK_SIZE = MARK_CELL * 3 + MARK_GAP * 2
 const MARK_PIXELS = 36
+const GRID = { pitch: 40, cell: 30, radius: 6 }
+const QUARTILES = [0.25, 0.5, 0.75]
+const FADE = { center: 0.14, edge: 0.85 }
 const LATIN = /^[\x20-\x7e -ɏ]+$/
 
 const mark = (): string => {
@@ -28,6 +31,31 @@ const mark = (): string => {
       `<rect x="${(index % 3) * (MARK_CELL + MARK_GAP)}" y="${Math.floor(index / 3) * (MARK_CELL + MARK_GAP)}" width="${MARK_CELL}" height="${MARK_CELL}" rx="2" fill="${SHADES[level]}"/>`,
   ).join('')
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MARK_SIZE} ${MARK_SIZE}">${cells}</svg>`
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+}
+
+const levelsOf = (days: readonly number[]) => {
+  const active = days.filter((count) => count > 0).sort((a, b) => a - b)
+  const limits = QUARTILES.map((share) => active[Math.floor(share * (active.length - 1))] ?? 0)
+  return (count: number) => (count > 0 ? 1 + limits.filter((limit) => count > limit).length : 0)
+}
+
+const grid = (days: readonly number[]): string => {
+  const level = levelsOf(days)
+  const columns = Math.ceil(WIDTH / GRID.pitch)
+  const rows = Math.ceil(HEIGHT / GRID.pitch)
+  const inset = (GRID.pitch - GRID.cell) / 2
+  const cells = Array.from({ length: columns * rows }, (_, index) => {
+    const column = index % columns
+    const row = Math.floor(index / columns)
+    const x = column * GRID.pitch + inset
+    const y = row * GRID.pitch + inset
+    const reach = Math.hypot((x - WIDTH / 2) / (WIDTH / 2), (y - HEIGHT / 2) / (HEIGHT / 2)) / Math.SQRT2
+    const opacity = (FADE.center + (FADE.edge - FADE.center) * reach ** 2).toFixed(2)
+    const shade = SHADES[level(days[(column * rows + row) % Math.max(1, days.length)] ?? 0)]
+    return `<rect x="${x}" y="${y}" width="${GRID.cell}" height="${GRID.cell}" rx="${GRID.radius}" fill="${shade}" fill-opacity="${opacity}"/>`
+  }).join('')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}">${cells}</svg>`
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
 }
 
@@ -86,13 +114,12 @@ export async function GET(request: Request): Promise<Response> {
   const wrapped = LOGIN.test(login) ? await readStory(login).catch(() => null) : null
   if (!wrapped) return Response.redirect(new URL('/og.jpg', origin), 302)
 
-  const [display, text, backdrop, avatar] = await Promise.all([
+  const [display, text, avatar] = await Promise.all([
     asset(origin, '/fonts/hubot-sans-800.woff'),
     asset(origin, '/fonts/mona-sans-500.woff'),
-    embedded(`${origin}/og-base.jpg`),
     embedded(`${wrapped.user.avatarUrl}&s=144`),
   ])
-  const svg = await satori(card(wrapped, backdrop, avatar, host) as never, {
+  const svg = await satori(card(wrapped, grid(wrapped.calendar.days), avatar, host) as never, {
     width: WIDTH,
     height: HEIGHT,
     fonts: [
