@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { portraitFor, reactionFor } from '../mascot/reactions'
+import { reactionFor } from '../mascot/reactions'
 import { layoutSlide } from '../render/layout'
 import { PALETTES } from '../render/theme'
-import { shareCard } from '../share/card'
 import { COPY } from '../story/copy'
 import { LOCALES, LOCALE_NAMES, withLocale, type Locale } from '../story/locale'
 import { buildSlides, slideText } from '../story/slides'
@@ -10,16 +9,11 @@ import type { Wrapped } from '../wrapped/types'
 import { Backdrop } from './Backdrop'
 import { Brand } from './Brand'
 import { Buddy, BuddyToggle, useBuddy, type BuddyCue } from './Buddy'
-import { Links } from './Links'
 import { Pause } from './Pause'
+import { Share, ShareIcon } from './Share'
 import { Sheet } from './Sheet'
 import { Sound } from './Sound'
-import { Video } from './Video'
 
-type Sharing = 'idle' | 'busy' | 'saved'
-
-const DOWNLOAD = 'M8 2.5v7.5m0 0L5 7m3 3 3-3M3 13h10'
-const SAVED = 'm3.5 8.5 3 3 6-7'
 const BUDDY_HOME = 0.86
 const SLIDE_MS = 7000
 const HOLD_MS = 250
@@ -27,10 +21,9 @@ const INTERACTIVE = 'button, a, select, input, textarea, dialog'
 
 export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Locale; own: boolean }) {
   const { ui } = COPY[locale]
-  const label: Record<Sharing, string> = { idle: ui.share, busy: ui.rendering, saved: ui.saved }
   const slides = useMemo(() => buildSlides(wrapped, locale), [wrapped, locale])
   const [index, setIndex] = useState(0)
-  const [sharing, setSharing] = useState<Sharing>('idle')
+  const [shareOpen, setShareOpen] = useState(false)
   const [paused, setPaused] = useState(false)
   const [held, setHeld] = useState(false)
   const [hidden, setHidden] = useState(() => document.hidden)
@@ -98,28 +91,13 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
   }
 
   const holdHandlers = { onPointerDown: startHold, onPointerUp: endHold, onPointerCancel: endHold, onPointerLeave: endHold, onContextMenu: (event: React.SyntheticEvent) => event.preventDefault(), onMouseDown: (event: React.SyntheticEvent) => event.preventDefault() }
-  const running = !paused && !held && !hidden
+  const running = !paused && !held && !hidden && !shareOpen
 
   if (!slide) return null
 
   const cue: BuddyCue = shareCue ?? { id: `slide:${slide.id}`, act: reactionFor(slide.id, wrapped, BUDDY_HOME) }
 
-  const share = async () => {
-    setSharing('busy')
-    setShareCue({ id: `share:${Date.now()}`, act: 'work' })
-    const outcome = await shareCard({
-      ops,
-      palette,
-      days: wrapped.calendar.days,
-      handle: wrapped.user.login,
-      year: wrapped.year,
-      name: slide.id,
-      buddy: buddy.on ? portraitFor(slide.id, wrapped) : undefined,
-    }).catch(() => 'idle' as const)
-    setSharing(outcome === 'saved' ? 'saved' : 'idle')
-    setShareCue({ id: `shared:${Date.now()}`, act: outcome === 'idle' ? [] : 'done' })
-    if (outcome === 'saved') setTimeout(() => setSharing('idle'), 1800)
-  }
+  const closeShare = useCallback(() => setShareOpen(false), [])
 
   return (
     <main className="stage" style={{ '--accent': palette.accent } as React.CSSProperties}>
@@ -138,27 +116,25 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
       {buddy.on && <Buddy cue={cue} home={BUDDY_HOME} place="story" />}
       <footer className="actions">
         {own ? (
-          <button type="button" className="share" disabled={sharing === 'busy'} onClick={share}>
-            {label[sharing]}
+          <button type="button" className="share" onClick={() => setShareOpen(true)}>
+            <ShareIcon />
+            {ui.share}
           </button>
         ) : (
           <>
             <a className="share" href={`/?lang=${locale}`}>
               {ui.getYours}
             </a>
-            <button type="button" className="round" aria-label={ui.download} disabled={sharing === 'busy'} onClick={share}>
-              <svg viewBox="0 0 16 16" aria-hidden data-stroke>
-                <path d={sharing === 'saved' ? SAVED : DOWNLOAD} />
-              </svg>
+            <button type="button" className="round" aria-label={ui.share} onClick={() => setShareOpen(true)}>
+              <ShareIcon />
             </button>
           </>
         )}
-        <Links ui={ui} login={wrapped.user.login} year={wrapped.year} own={own} />
       </footer>
+      <Share ui={ui} slides={slides} slide={slide} wrapped={wrapped} own={own} buddy={buddy.on} open={shareOpen} onClose={closeShare} onCue={setShareCue} />
       <header className="bar">
         <Brand />
         <div>
-          <Video ui={ui} slides={slides} wrapped={wrapped} buddy={buddy.on} onCue={setShareCue} />
           <BuddyToggle label={ui.mascot} on={buddy.on} onToggle={buddy.toggle} />
           <Pause label={ui.pause} paused={paused} onToggle={togglePause} />
           <Sound label={ui.sound} />

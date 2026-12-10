@@ -4,6 +4,8 @@ export type Delivery = 'shared' | 'saved' | 'cancelled'
 
 export const shareable = (file: File) => matchMedia('(pointer: coarse)').matches && Boolean(navigator.canShare?.({ files: [file] }))
 
+export const canShareFiles = (type: string) => shareable(new File([], 'probe', { type }))
+
 const download = (file: File) => {
   const url = URL.createObjectURL(file)
   const link = Object.assign(document.createElement('a'), { href: url, download: file.name })

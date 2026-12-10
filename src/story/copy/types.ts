@@ -7,6 +7,14 @@ export type Copy = {
     share: string
     rendering: string
     saved: string
+    close: string
+    scope: string
+    thisSlide: string
+    wholeStory: string
+    shareNow: string
+    phoneHint: string
+    savedInstagram: string
+    shared: string
     previous: string
     next: string
     language: string
@@ -20,16 +28,10 @@ export type Copy = {
     madeBy: string
     notAffiliated: string
     getYours: string
-    download: string
-    video: string
-    videoLabel: string
     videoProgress: (percent: number) => string
     videoReady: string
-    shareVideo: string
-    videoShared: string
     copyLink: string
     copied: string
-    shareOn: (network: string) => string
     shareText: (year: number) => string
     making: string
     failed: string
