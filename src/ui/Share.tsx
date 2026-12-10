@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { portraitFor } from '../mascot/reactions'
-import { layoutSlide } from '../render/layout'
-import { PALETTES } from '../render/theme'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { shareCard } from '../share/card'
 import { canShareFiles, deliver, shareable, type Delivery } from '../share/deliver'
-import type { Frame } from '../share/frame'
+import { frameOf, videoKeyOf, videoNameOf } from '../share/frames'
+import { snapshot, subscribe } from '../share/prerender'
 import { videoSupported } from '../share/support'
 import { storyUrl } from '../project'
 import type { Copy } from '../story/copy'
+import type { Locale } from '../story/locale'
 import type { Slide } from '../story/slides'
 import type { Wrapped } from '../wrapped/types'
 import type { BuddyCue } from './Buddy'
@@ -24,6 +23,7 @@ type Task =
 
 type Props = {
   ui: Copy['ui']
+  locale: Locale
   slides: Slide[]
   slide: Slide
   wrapped: Wrapped
@@ -63,21 +63,15 @@ export const ShareIcon = () => (
   </svg>
 )
 
-const frameOf = (slide: Slide, wrapped: Wrapped, buddy: boolean): Frame => ({
-  ops: layoutSlide(slide),
-  palette: PALETTES[slide.palette],
-  days: wrapped.calendar.days,
-  handle: wrapped.user.login,
-  year: wrapped.year,
-  buddy: buddy ? portraitFor(slide.id, wrapped) : undefined,
-})
-
-function Body({ ui, slides, slide, wrapped, own, buddy, onClose, onCue }: Omit<Props, 'open'>) {
+function Body({ ui, locale, slides, slide, wrapped, own, buddy, onClose, onCue }: Omit<Props, 'open'>) {
   const [supported, setSupported] = useState(false)
   const [scope, setScope] = useState<Scope>('slide')
   const [task, setTask] = useState<Task>({ status: 'idle' })
   const running = useRef<AbortController | null>(null)
   const delivering = useRef(false)
+  const waiting = useRef<Destination | null>(null)
+  const prepared = useSyncExternalStore(subscribe, snapshot)
+  const ahead = prepared?.key === videoKeyOf(wrapped, locale, buddy) ? prepared : null
   const native = canShareFiles(scope === 'story' ? VIDEO_TYPE : IMAGE_TYPE)
   const busy = task.status === 'busy'
   const login = wrapped.user.login
@@ -107,6 +101,17 @@ function Body({ ui, slides, slide, wrapped, own, buddy, onClose, onCue }: Omit<P
     if (outcome !== 'cancelled') finish(outcome, destination)
   }
 
+  useEffect(() => {
+    const destination = waiting.current
+    if (!destination) return
+    if (ahead?.status === 'running') return setTask({ status: 'busy', percent: ahead.percent })
+    waiting.current = null
+    if (ahead?.status !== 'ready') return setTask(ahead ? { status: 'failed' } : { status: 'idle' })
+    onCue({ id: `rendered:${Date.now()}`, act: 'done' })
+    if (shareable(ahead.file)) setTask({ status: 'ready', file: ahead.file, destination })
+    else hand(ahead.file, destination)
+  }, [ahead])
+
   const produce = async (destination: Destination) => {
     const controller = new AbortController()
     running.current = controller
@@ -121,7 +126,7 @@ function Body({ ui, slides, slide, wrapped, own, buddy, onClose, onCue }: Omit<P
       }
       const { renderVideo } = await import('../share/video')
       const file = await renderVideo(
-        { frames: slides.map((item) => frameOf(item, wrapped, buddy)), name: `gh-wrapped-${login}-${wrapped.year}` },
+        { frames: slides.map((item) => frameOf(item, wrapped, buddy)), name: videoNameOf(wrapped) },
         { signal: controller.signal, onProgress: (amount) => setTask({ status: 'busy', percent: Math.floor(amount * 100) }) },
       )
       controller.signal.throwIfAborted()
@@ -143,10 +148,17 @@ function Body({ ui, slides, slide, wrapped, own, buddy, onClose, onCue }: Omit<P
   }
 
   const pick = (destination: Destination) => {
-    if (destination === 'link') copyLink()
-    else produce(destination)
+    if (destination === 'link') return copyLink()
+    if (scope === 'story' && ahead?.status === 'ready') return hand(ahead.file, destination)
+    if (scope === 'story' && ahead?.status === 'running') {
+      waiting.current = destination
+      setTask({ status: 'busy', percent: ahead.percent })
+      return onCue({ id: `render:${Date.now()}`, act: 'work' })
+    }
+    produce(destination)
   }
 
+  const meter = task.status === 'busy' ? task.percent : scope === 'story' && ahead?.status === 'running' && task.status === 'idle' ? ahead.percent : null
   const note = { idle: '', busy: ui.rendering, ready: ui.videoReady, done: task.status === 'done' ? task.text : '', failed: ui.failed }[task.status]
   const scopes: [Scope, string][] = supported ? [['slide', ui.thisSlide], ['story', ui.wholeStory]] : [['slide', ui.thisSlide]]
 
@@ -200,10 +212,10 @@ function Body({ ui, slides, slide, wrapped, own, buddy, onClose, onCue }: Omit<P
         })}
       </ul>
       {native && <p className="hint">{ui.phoneHint}</p>}
-      {task.status === 'busy' && task.percent !== null && (
+      {meter !== null && (
         <div className="meter" aria-hidden>
-          <i style={{ width: `${task.percent}%` }} />
-          <b>{ui.videoProgress(task.percent)}</b>
+          <i style={{ width: `${meter}%` }} />
+          <b>{ui.videoProgress(meter)}</b>
         </div>
       )}
       {task.status === 'ready' && (

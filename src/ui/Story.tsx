@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { reactionFor } from '../mascot/reactions'
+import { frameOf, videoKeyOf, videoNameOf } from '../share/frames'
+import { startPrerender, stopPrerender } from '../share/prerender'
+import { videoSupported } from '../share/support'
 import { layoutSlide } from '../render/layout'
 import { PALETTES } from '../render/theme'
 import { COPY } from '../story/copy'
@@ -18,6 +21,7 @@ import { Sound } from './Sound'
 const BUDDY_HOME = 0.86
 const SLIDE_MS = 7000
 const HOLD_MS = 250
+const PREPARE_DELAY_MS = 4000
 const INTERACTIVE = 'button, a, select, input, textarea, dialog'
 
 export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Locale; own: boolean }) {
@@ -68,6 +72,30 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
   }, [])
 
   useEffect(() => () => clearTimeout(holdTimer.current), [])
+
+  const videoKey = videoKeyOf(wrapped, locale, buddy.on)
+
+  useEffect(() => {
+    const stop = () => stopPrerender()
+    addEventListener('pagehide', stop)
+    return () => {
+      removeEventListener('pagehide', stop)
+      stop()
+    }
+  }, [videoKey])
+
+  useEffect(() => {
+    if (hidden) return
+    let live = true
+    const timer = setTimeout(async () => {
+      if (!(await videoSupported()) || !live) return
+      startPrerender(videoKey, () => ({ frames: slides.map((item) => frameOf(item, wrapped, buddy.on)), name: videoNameOf(wrapped) }))
+    }, PREPARE_DELAY_MS)
+    return () => {
+      live = false
+      clearTimeout(timer)
+    }
+  }, [hidden, videoKey, slides, wrapped, buddy.on])
 
   const startHold = () => {
     holding.current = false
@@ -132,7 +160,7 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
           </>
         )}
       </footer>
-      <Share ui={ui} slides={slides} slide={slide} wrapped={wrapped} own={own} buddy={buddy.on} open={shareOpen} onClose={closeShare} onCue={setShareCue} />
+      <Share ui={ui} locale={locale} slides={slides} slide={slide} wrapped={wrapped} own={own} buddy={buddy.on} open={shareOpen} onClose={closeShare} onCue={setShareCue} />
       <header className="bar">
         <div>
           <Brand />

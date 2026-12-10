@@ -21,7 +21,7 @@ const AUDIO = { numberOfChannels: CHANNELS, sampleRate: SAMPLE_RATE, quality: ne
 
 export type VideoInput = { frames: Frame[]; name: string }
 
-export type VideoOptions = { signal: AbortSignal; onProgress: (amount: number) => void }
+export type VideoOptions = { signal: AbortSignal; onProgress: (amount: number) => void; background?: boolean }
 
 const pause = () =>
   new Promise<void>((resolve) => {
@@ -60,7 +60,7 @@ const still = (palette: Palette, days: readonly number[]) => {
   return canvas
 }
 
-export const renderVideo = async ({ frames, name }: VideoInput, { signal, onProgress }: VideoOptions): Promise<File> => {
+export const renderVideo = async ({ frames, name }: VideoInput, { signal, onProgress, background = false }: VideoOptions): Promise<File> => {
   const seconds = durationOf(frames.length)
   const quality = new Quality({ bitrate: bitrateFor(seconds) })
   const option = await encoding(quality)
@@ -85,12 +85,10 @@ export const renderVideo = async ({ frames, name }: VideoInput, { signal, onProg
       const beat = beatOf(index, frames.length)
       const frame = frames[beat.index] as Frame
       const next = frames[beat.index + 1]
-      paintFrame(ctx, frame, imageOf(frame.palette), { seconds: beat.seconds, fade: beat.fade, next: next && { image: imageOf(next.palette), palette: next.palette } })
+      paintFrame(ctx, frame, imageOf(frame.palette), { seconds: beat.index === 0 ? undefined : beat.seconds, fade: beat.fade, next: next && { image: imageOf(next.palette), palette: next.palette } })
       await video.add(index / FPS, 1 / FPS)
-      if (index % YIELD_EVERY === 0) {
-        onProgress(index / total)
-        await pause()
-      }
+      if (index % YIELD_EVERY === 0) onProgress(index / total)
+      if (background || index % YIELD_EVERY === 0) await pause()
     }
     video.close()
     await output.finalize()
