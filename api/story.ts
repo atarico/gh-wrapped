@@ -41,7 +41,8 @@ export async function POST(request: Request): Promise<Response> {
       }
       try {
         await run(token, send)
-      } catch {
+      } catch (error) {
+        console.error('story generation failed', error)
         send({ type: 'failed' })
       }
       if (!listening) return
