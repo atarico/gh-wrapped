@@ -29,7 +29,7 @@ const createPlayer = (file: string) => {
     const from = audio.volume
     const started = performance.now()
     const step = (now: number) => {
-      const amount = Math.min(1, (now - started) / FADE)
+      const amount = Math.min(1, Math.max(0, (now - started) / FADE))
       audio.volume = from + (target - from) * amount
       if (amount < 1) frame = requestAnimationFrame(step)
       else done?.()
