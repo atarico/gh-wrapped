@@ -1,5 +1,5 @@
 export type Face = 'neutral' | 'lookLeft' | 'lookRight' | 'happy' | 'proud' | 'love' | 'sad' | 'sleep' | 'blink' | 'focus'
-export type Legs = 'stand' | 'step' | 'tucked'
+export type Legs = 'stand' | 'stepLeft' | 'stepRight' | 'tucked'
 export type Emote = 'heart' | 'drop' | 'sleep' | 'star' | 'alert'
 
 export type Paint = { fill: string; d: string }[]
@@ -47,7 +47,8 @@ const BODY = [
 
 const LEGS: Record<Legs, string[]> = {
   stand: ['......kdk....kdk......', '......kdk....kdk......', '.....kkkk....kkkk.....'],
-  step: ['......kdk....kdk......', '......kkk....kdk......', '.............kkkk.....'],
+  stepLeft: ['......kdk....kdk......', '......kkk....kdk......', '.............kkkk.....'],
+  stepRight: ['......kdk....kdk......', '......kdk....kkk......', '.....kkkk.............'],
   tucked: ['......kdk....kdk......', '......kkk....kkk......'],
 }
 

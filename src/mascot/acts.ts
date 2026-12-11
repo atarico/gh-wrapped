@@ -48,6 +48,7 @@ const SEARCH_BEAT = 1.8
 const TYPE_FPS = 9
 const TYPE_BOUNCE = 0.7
 const PEER_LIFT = 0.5
+const STRIDE: Legs[] = ['stand', 'stepLeft', 'stand', 'stepRight']
 
 const blank = (seconds: number, x: number, extra: Partial<Script> = {}): Script => ({
   seconds,
@@ -360,7 +361,7 @@ export const poseAt = (script: Script, time: number): Pose => {
   let sx = 1 + squash * 0.1 - stretch * 0.5
   let sy = 1 - squash * 0.16 + stretch
   let tilt = 0
-  let legs: Legs = script.walking.some((span) => within(t, span)) && Math.floor(t * script.rate) % 2 ? 'step' : 'stand'
+  let legs: Legs = script.walking.some((span) => within(t, span)) ? (STRIDE[Math.floor(t * script.rate) % STRIDE.length] ?? 'stand') : 'stand'
   const working = script.works.find((span) => within(t, span))
   if (working) {
     const phase = ((t - working[0]) % BEAT) / BEAT
