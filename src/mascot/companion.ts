@@ -20,6 +20,12 @@ import {
 } from './acts'
 import { bodyMarkup, emoteMarkup, flagMarkup, type Face } from './sprite'
 
+const part = <T extends Element>(root: Element, selector: string, kind: new () => T): T => {
+  const found = root.querySelector(selector)
+  if (!(found instanceof kind)) throw new Error(`Companion markup is missing ${selector}`)
+  return found
+}
+
 export type Cue = 'greet' | 'work' | 'search' | 'done' | 'sad' | Step[]
 
 const OUTSIDE = -0.4
@@ -34,7 +40,7 @@ export class Companion {
   private readonly home: number
   private readonly calm: boolean
   private readonly sprite: Element
-  private readonly flag: HTMLElement
+  private readonly flag: Element
   private readonly emote: HTMLElement
   private readonly body: HTMLElement
   private queue: Step[] = []
@@ -59,10 +65,10 @@ export class Companion {
     this.root = root
     this.home = home
     this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-    this.body = root.querySelector('.buddy-body') as HTMLElement
-    this.sprite = root.querySelector('.buddy-sprite') as Element
-    this.flag = root.querySelector('.buddy-flag') as HTMLElement
-    this.emote = root.querySelector('.buddy-emote') as HTMLElement
+    this.body = part(root, '.buddy-body', HTMLElement)
+    this.sprite = part(root, '.buddy-sprite', Element)
+    this.flag = part(root, '.buddy-flag', Element)
+    this.emote = part(root, '.buddy-emote', HTMLElement)
     this.body.addEventListener('pointerdown', this.onPoke)
     addEventListener('pointermove', this.onPointer, { passive: true })
     addEventListener('pointerdown', this.onActivity, { passive: true })

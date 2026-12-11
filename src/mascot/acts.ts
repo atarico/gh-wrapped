@@ -2,18 +2,21 @@ import { FLAG, type Emote, type Face, type Legs } from './sprite'
 
 type Span = readonly [from: number, to: number]
 
-export type Script = {
+const SPAN_TRACKS = ['walking', 'shakes', 'works', 'flags', 'breathes'] as const
+
+type SpanTrack = (typeof SPAN_TRACKS)[number]
+
+type Spans = Record<SpanTrack, Span[]>
+
+const noSpans = (): Spans => Object.fromEntries(SPAN_TRACKS.map((track) => [track, []])) as unknown as Spans
+
+export type Script = Spans & {
   seconds: number
   path: (readonly [number, number])[]
   hops: (readonly [number, number])[]
   faces: (readonly [number, Face])[]
-  walking: Span[]
   rate: number
-  shakes: Span[]
   emotes: { kind: Emote; from: number; to: number }[]
-  works: Span[]
-  flags: Span[]
-  breathes: Span[]
   search: 'off' | 'loop' | 'still'
   waving: boolean
   loop: boolean
@@ -55,13 +58,9 @@ const blank = (seconds: number, x: number, extra: Partial<Script> = {}): Script 
   path: [[0, x]],
   hops: [],
   faces: [[0, 'neutral']],
-  walking: [],
+  ...noSpans(),
   rate: STEP_FPS,
-  shakes: [],
   emotes: [],
-  works: [],
-  flags: [],
-  breathes: [],
   search: 'off',
   waving: true,
   loop: false,
@@ -85,11 +84,7 @@ export const chain =
       out.path.push(...script.path.map(([t, value]) => [t + offset, value] as const))
       out.hops.push(...script.hops.map(([t, height]) => [t + offset, height] as const))
       out.faces.push(...script.faces.map(([t, face]) => [t + offset, face] as const))
-      out.walking.push(...script.walking.map(span))
-      out.shakes.push(...script.shakes.map(span))
-      out.works.push(...script.works.map(span))
-      out.flags.push(...script.flags.map(span))
-      out.breathes.push(...script.breathes.map(span))
+      for (const track of SPAN_TRACKS) out[track].push(...script[track].map(span))
       out.emotes.push(...script.emotes.map((emote) => ({ ...emote, from: emote.from + offset, to: emote.to + offset })))
       out.rate = Math.max(out.rate, script.rate)
       offset += script.seconds
@@ -311,12 +306,10 @@ export const sprint = (to: number): Step => chain(walk(to, SPRINT, 'happy'), hop
 
 export const calm = (script: Script): Script => ({
   ...script,
+  ...noSpans(),
   path: [[0, endOf(script)]],
   hops: [],
-  walking: [],
-  shakes: [],
-  works: [],
-  breathes: [],
+  flags: script.flags,
   search: script.search === 'loop' ? 'still' : script.search,
   waving: false,
 })
@@ -325,11 +318,7 @@ export const isStill = (script: Script) =>
   new Set(script.path.map(([, x]) => x)).size <= 1 &&
   script.faces.length <= 1 &&
   !script.hops.length &&
-  !script.walking.length &&
-  !script.shakes.length &&
-  !script.works.length &&
-  !script.flags.length &&
-  !script.breathes.length &&
+  SPAN_TRACKS.every((track) => !script[track].length) &&
   script.search !== 'loop' &&
   !script.emotes.length
 

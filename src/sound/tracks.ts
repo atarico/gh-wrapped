@@ -29,4 +29,8 @@ const pickTrack = (): Track => {
   return TRACKS.find((track) => track.id === asked) ?? (TRACKS[Math.floor(Math.random() * TRACKS.length)] as Track)
 }
 
-export const sessionTrack = pickTrack()
+let picked: Track | undefined
+
+const current = (): Track => (picked ??= pickTrack())
+
+export const sessionTrack: Track = new Proxy({} as Track, { get: (_, key) => current()[key as keyof Track] })
