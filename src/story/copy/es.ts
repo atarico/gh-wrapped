@@ -154,4 +154,11 @@ export const es: Copy = {
     reviewer: (reviews) => `Revisaste ${reviews} pull requests. Otros publican porque tú lees.`,
     gardener: (days) => `Tuviste actividad en ${days} días distintos. Un poco cada día, todo el año.`,
   },
+  thanks: {
+    eyebrow: 'Y eso es todo',
+    title: 'Gracias por mirar',
+    own: 'Comparte tu año con tu gente. Y si te gustó, una estrella en GitHub ayuda a que otros desarrolladores encuentren gh-wrapped.',
+    visitor: 'Crea el tuyo en un minuto. Y si te gustó, una estrella en GitHub ayuda a que otros desarrolladores encuentren gh-wrapped.',
+    star: 'Dar una estrella en GitHub',
+  },
 }

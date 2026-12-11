@@ -3,11 +3,12 @@ import { reactionFor } from '../mascot/reactions'
 import { frameOf, videoKeyOf, videoNameOf } from '../share/frames'
 import { startPrerender, stopPrerender } from '../share/prerender'
 import { videoSupported } from '../share/support'
-import { layoutSlide } from '../render/layout'
-import { PALETTES } from '../render/theme'
+import { AUTHOR } from '../project'
+import { bottomOf, layoutSlide } from '../render/layout'
+import { CARD, PALETTES } from '../render/theme'
 import { COPY } from '../story/copy'
 import { LOCALES, LOCALE_NAMES, withLocale, type Locale } from '../story/locale'
-import { buildSlides, slideText } from '../story/slides'
+import { buildSlides, slideText, thanksSlide } from '../story/slides'
 import type { Wrapped } from '../wrapped/types'
 import { Backdrop } from './Backdrop'
 import { Brand } from './Brand'
@@ -25,8 +26,9 @@ const PREPARE_DELAY_MS = 1000
 const INTERACTIVE = 'button, a, select, input, textarea, dialog'
 
 export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Locale; own: boolean }) {
-  const { ui } = COPY[locale]
+  const { ui, thanks } = COPY[locale]
   const slides = useMemo(() => buildSlides(wrapped, locale), [wrapped, locale])
+  const shown = useMemo(() => [...slides, thanksSlide(locale, own)], [slides, locale, own])
   const [index, setIndex] = useState(0)
   const [shareOpen, setShareOpen] = useState(false)
   const [paused, setPaused] = useState(false)
@@ -36,16 +38,18 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
   const holding = useRef(false)
   const [shareCue, setShareCue] = useState<BuddyCue | null>(null)
   const buddy = useBuddy()
-  const slide = slides[index] ?? slides[0]
+  const slide = shown[index] ?? shown[0]
+  const card = slides[Math.min(index, slides.length - 1)] ?? slides[0]
+  const outro = index >= slides.length
   const ops = useMemo(() => (slide ? layoutSlide(slide) : []), [slide])
   const palette = PALETTES[slide?.palette ?? 'violet']
 
   const move = useCallback(
     (step: number) => {
       setShareCue(null)
-      setIndex((current) => Math.min(slides.length - 1, Math.max(0, current + step)))
+      setIndex((current) => Math.min(shown.length - 1, Math.max(0, current + step)))
     },
-    [slides.length],
+    [shown.length],
   )
 
   const togglePause = useCallback(() => setPaused((current) => !current), [])
@@ -124,7 +128,7 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
 
   const closeShare = useCallback(() => setShareOpen(false), [])
 
-  if (!slide) return null
+  if (!slide || !card) return null
 
   const cue: BuddyCue = shareCue ?? { id: `slide:${slide.id}`, act: reactionFor(slide.id, wrapped, BUDDY_HOME) }
 
@@ -135,13 +139,29 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
       <p className="sr-only" aria-live="polite">
         {slideText(slide)}
       </p>
-      <ol className="progress" aria-label={ui.story(index + 1, slides.length)} data-running={running} style={{ '--slide-ms': `${SLIDE_MS}ms` } as React.CSSProperties}>
-        {slides.map((item, position) => (
+      <ol className="progress" aria-label={ui.story(index + 1, shown.length)} data-running={running} style={{ '--slide-ms': `${SLIDE_MS}ms` } as React.CSSProperties}>
+        {shown.map((item, position) => (
           <li key={item.id} data-state={position < index ? 'done' : position === index ? 'active' : 'todo'} onAnimationEnd={position === index ? () => move(1) : undefined} />
         ))}
       </ol>
       <button type="button" className="zone zone-back" aria-label={ui.previous} onClick={() => tap(-1)} {...holdHandlers} />
       <button type="button" className="zone zone-next" aria-label={ui.next} onClick={() => tap(1)} {...holdHandlers} />
+      {outro && (
+        <nav className="thanks" aria-label={thanks.title} style={{ top: `${(bottomOf(ops) / CARD.width) * 100}cqw`, insetInline: `${(CARD.side / CARD.width) * 100}cqw` }}>
+          <Star label={thanks.star} />
+          <p>
+            {ui.madeBy} @{AUTHOR.handle}
+          </p>
+          <div>
+            <a href={AUTHOR.url} target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+            <a href={AUTHOR.linkedin} target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+          </div>
+        </nav>
+      )}
       {buddy.on && <Buddy cue={cue} home={BUDDY_HOME} place="story" />}
       <footer className="actions">
         {own ? (
@@ -160,7 +180,7 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
           </>
         )}
       </footer>
-      <Share ui={ui} locale={locale} slides={slides} slide={slide} wrapped={wrapped} own={own} buddy={buddy.on} open={shareOpen} onClose={closeShare} onCue={setShareCue} />
+      <Share ui={ui} locale={locale} slides={slides} slide={card} wrapped={wrapped} own={own} buddy={buddy.on} open={shareOpen} onClose={closeShare} onCue={setShareCue} />
       <header className="bar">
         <div>
           <Brand />

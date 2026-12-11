@@ -98,4 +98,5 @@ export type Copy = {
     reviewer: (reviews: string) => string
     gardener: (days: string) => string
   }
+  thanks: { eyebrow: string; title: string; own: string; visitor: string; star: string }
 }

@@ -153,4 +153,11 @@ export const zh: Copy = {
     reviewer: (reviews) => `你审查了 ${reviews} 个 Pull Request。别人能发布，是因为你在读。`,
     gardener: (days) => `你在 ${days} 个不同的日子里有贡献。每天一点，全年不断。`,
   },
+  thanks: {
+    eyebrow: '就是这些',
+    title: '感谢观看',
+    own: '把你的这一年分享给朋友吧。如果你喜欢，在 GitHub 上点个 Star，能帮更多开发者发现 gh-wrapped。',
+    visitor: '一分钟就能生成你自己的。如果你喜欢，在 GitHub 上点个 Star，能帮更多开发者发现 gh-wrapped。',
+    star: '在 GitHub 上点个 Star',
+  },
 }

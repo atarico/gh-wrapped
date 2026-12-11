@@ -320,6 +320,19 @@ export const buildSlides = (wrapped: Wrapped, locale: Locale): Slide[] => {
   ]
 }
 
+export const thanksSlide = (locale: Locale, own: boolean): Slide => {
+  const { thanks } = COPY[locale]
+  return {
+    id: 'thanks',
+    palette: 'violet',
+    blocks: [
+      { kind: 'eyebrow', text: thanks.eyebrow },
+      { kind: 'title', text: thanks.title },
+      { kind: 'caption', text: own ? thanks.own : thanks.visitor },
+    ],
+  }
+}
+
 export const slideImages = (wrapped: Wrapped): string[] => [
   wrapped.user.avatarUrl,
   ...(wrapped.external.top ? [wrapped.external.top.avatarUrl] : []),

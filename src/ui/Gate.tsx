@@ -1,3 +1,4 @@
+import { AUTHOR } from '../project'
 import { PALETTES } from '../render/theme'
 import type { Copy } from '../story/copy'
 import { STAGES, finished, fraction, started, type Progress } from '../wrapped/progress'
@@ -27,8 +28,6 @@ const PERCENT = 100
 const BUDDY_HOME = 0.78
 const showBuddy = buddyShown()
 const DEMO = demoDays()
-const AUTHOR = { handle: 'atarico', url: 'https://github.com/atarico' } as const
-
 type Props = { ui: Copy['ui']; locale: Locale; line: string; busy: boolean; mood: 'greet' | 'work' | 'search' | 'done' | 'sad'; progress: Progress | null }
 
 const toneOf = (index: number, card: number) => (index * GRID_STRIDE + card * GRID_SHIFT) % GRID_TONES

@@ -153,4 +153,11 @@ export const en: Copy = {
     reviewer: (reviews) => `You reviewed ${reviews} pull requests. Other people ship because you read.`,
     gardener: (days) => `You showed up on ${days} different days. A little every day, all year.`,
   },
+  thanks: {
+    eyebrow: "That's a wrap",
+    title: 'Thanks for watching',
+    own: 'Share your year with your people. And if you enjoyed it, a star on GitHub helps other developers find gh-wrapped.',
+    visitor: 'Make yours in a minute. And if you enjoyed it, a star on GitHub helps other developers find gh-wrapped.',
+    star: 'Star on GitHub',
+  },
 }

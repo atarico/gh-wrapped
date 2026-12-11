@@ -425,6 +425,76 @@ body {
   font-size: 2.9cqw;
 }
 
+.thanks {
+  position: absolute;
+  margin-top: 7cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.4cqw;
+  pointer-events: none;
+  animation: thanks-in 0.6s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.thanks a {
+  pointer-events: auto;
+}
+
+.thanks .star {
+  gap: 2cqw;
+  padding: 3cqw 5cqw;
+  font-size: 3.6cqw;
+}
+
+.thanks .star svg {
+  width: 4.2cqw;
+  height: 4.2cqw;
+}
+
+.thanks .star b {
+  font-size: 3cqw;
+}
+
+.thanks p {
+  margin: 3cqw 0 0;
+  color: var(--muted);
+  font: 500 2.8cqw/1 'Monaspace Neon', ui-monospace, monospace;
+}
+
+.thanks div {
+  display: flex;
+  gap: 2cqw;
+}
+
+.thanks div a {
+  padding: 2.2cqw 4.4cqw;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #21262d;
+  color: var(--fg);
+  font: 500 3cqw/1 'Mona Sans Variable', system-ui, sans-serif;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.thanks div a:hover {
+  border-color: var(--muted);
+  background: var(--border);
+}
+
+@keyframes thanks-in {
+  from {
+    opacity: 0;
+    translate: 0 3cqw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thanks {
+    animation: none;
+  }
+}
+
 .bar {
   position: absolute;
   inset: 6.4cqw 4cqw auto;

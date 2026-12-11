@@ -47,7 +47,7 @@ It reads public activity only and asks GitHub for no permissions.
 | Achievements | Your GitHub badges |
 | Archetype | One of six developer types, picked from your own numbers |
 
-Slides that have nothing to say are skipped, so a story has up to 14 screens.
+Slides that have nothing to say are skipped, so a story has up to 14 screens. A closing thank-you screen follows them, with a star button and links to the author on GitHub and LinkedIn. It is only on screen and never in the exported image or video.
 
 ## How it works
 

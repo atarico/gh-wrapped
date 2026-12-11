@@ -153,4 +153,11 @@ export const ja: Copy = {
     reviewer: (reviews) => `プルリクエストを ${reviews} 件レビュー。あなたが読むから、みんながリリースできます。`,
     gardener: (days) => `${days} 日活動しました。毎日少しずつ、1 年じゅう。`,
   },
+  thanks: {
+    eyebrow: 'これでおしまい',
+    title: 'ご覧いただきありがとうございます',
+    own: 'あなたの一年をみんなにシェアしましょう。気に入ったら GitHub でスターを付けてください。ほかの開発者が gh-wrapped を見つけやすくなります。',
+    visitor: '一分であなたの分も作れます。気に入ったら GitHub でスターを付けてください。ほかの開発者が gh-wrapped を見つけやすくなります。',
+    star: 'GitHub でスターを付ける',
+  },
 }

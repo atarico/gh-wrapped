@@ -38,6 +38,8 @@ export const reactionFor = (slide: string, wrapped: Wrapped, home: number): Step
       return [starry]
     case 'archetype':
       return [hop(3, 5), finish(5)]
+    case 'thanks':
+      return [love]
     default:
       return [smile]
   }
