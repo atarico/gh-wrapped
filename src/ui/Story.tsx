@@ -42,7 +42,7 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
   const card = slides[Math.min(index, slides.length - 1)] ?? slides[0]
   const outro = index >= slides.length
   const ops = useMemo(() => (slide ? layoutSlide(slide) : []), [slide])
-  const palette = PALETTES[slide?.palette ?? 'violet']
+  const palette = PALETTES[slide?.palette ?? 'github']
 
   const move = useCallback(
     (step: number) => {

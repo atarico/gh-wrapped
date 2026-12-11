@@ -11,6 +11,7 @@ export const frameOf = (slide: Slide, wrapped: Wrapped, buddy: boolean): Frame =
   palette: PALETTES[slide.palette],
   days: wrapped.calendar.days,
   handle: wrapped.user.login,
+  host: location.host,
   year: wrapped.year,
   buddy: buddy ? portraitFor(slide.id, wrapped) : undefined,
 })

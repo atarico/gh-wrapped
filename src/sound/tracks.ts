@@ -31,6 +31,4 @@ const pickTrack = (): Track => {
 
 let picked: Track | undefined
 
-const current = (): Track => (picked ??= pickTrack())
-
-export const sessionTrack: Track = new Proxy({} as Track, { get: (_, key) => current()[key as keyof Track] })
+export const sessionTrack = (): Track => (picked ??= pickTrack())

@@ -1,11 +1,12 @@
 import { personalised } from '../server/page.js'
 import { readStory } from '../server/stories.js'
+import { SHELL_TIMEOUT, within } from '../server/timeout.js'
 import { LOGIN } from '../src/project.js'
 
 export async function GET(request: Request): Promise<Response> {
   const { origin, searchParams } = new URL(request.url)
   const login = (searchParams.get('u') ?? '').toLowerCase()
-  const shell = await (await fetch(new URL('/index.html', origin))).text()
+  const shell = await (await fetch(new URL('/index.html', origin), { signal: within(SHELL_TIMEOUT) })).text()
   const story = LOGIN.test(login) ? await readStory(login).catch(() => null) : null
   const html = story ? personalised(shell, origin, login, story.user.name.trim() || `@${story.user.login}`, story.year) : shell
   return new Response(html, {

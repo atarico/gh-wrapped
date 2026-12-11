@@ -64,7 +64,7 @@ const introSlide = ({ wrapped, copy, format }: Scene): Slide => {
   const hidden = totals.privateShare > 0 ? format.percent(totals.privateShare) : null
   return {
     id: 'intro',
-    palette: 'violet',
+    palette: 'github',
     blocks: [
       { kind: 'avatar', url: user.avatarUrl },
       { kind: 'eyebrow', text: `@${user.login}` },
@@ -200,7 +200,7 @@ const orgSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
   return [
     slide(
       'orgs',
-      'violet',
+      'github',
       copy.orgs.eyebrow,
       orgs.length === 1 ? copy.orgs.single(first.name) : copy.orgs.many(format.count(orgs.length)),
       copy.orgs.caption(first.name),
@@ -301,7 +301,7 @@ export const buildSlides = (wrapped: Wrapped, locale: Locale, region: string = r
 
 export const thanksSlide = (locale: Locale, own: boolean): Slide => {
   const { thanks } = COPY[locale]
-  return slide('thanks', 'violet', thanks.eyebrow, thanks.title, own ? thanks.own : thanks.visitor)
+  return slide('thanks', 'github', thanks.eyebrow, thanks.title, own ? thanks.own : thanks.visitor)
 }
 
 export const slideImages = (wrapped: Wrapped): string[] => [

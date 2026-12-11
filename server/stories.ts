@@ -1,7 +1,6 @@
 import { neon } from '@neondatabase/serverless'
+import { YEAR } from '../src/project.js'
 import type { Wrapped } from '../src/wrapped/types.js'
-
-export const YEAR = 2026
 
 const FRESH_MS = 3_600_000
 

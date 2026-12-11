@@ -39,8 +39,9 @@ const encoding = async (quality: Quality) => {
 }
 
 const soundtrack = async (seconds: number, signal: AbortSignal): Promise<AudioBuffer> => {
-  const response = await fetch(sessionTrack.file, { signal })
-  if (!response.ok) throw new Error(`Could not load ${sessionTrack.file}`)
+  const { file } = sessionTrack()
+  const response = await fetch(file, { signal })
+  if (!response.ok) throw new Error(`Could not load ${file}`)
   const context = new OfflineAudioContext(CHANNELS, Math.round(seconds * SAMPLE_RATE), SAMPLE_RATE)
   const source = new AudioBufferSourceNode(context, { buffer: await context.decodeAudioData(await response.arrayBuffer()), loop: true })
   const gain = new GainNode(context, { gain: 0 })

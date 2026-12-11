@@ -110,7 +110,7 @@ export function Gate({ ui, locale, line, busy, mood, progress }: Props) {
   const filled = progress ? fraction(progress) * SAMPLES.length : 0
   return (
     <main className="stage gate">
-      <Backdrop palette={PALETTES.violet} days={DEMO} />
+      <Backdrop palette={PALETTES.github} days={DEMO} />
       <section>
         <div className="samples" aria-hidden>
           {SAMPLES.map((sample, card) =>

@@ -33,7 +33,7 @@ export type Palette = {
 }
 
 export const PALETTES = {
-  violet: { low: '#0e4429', mid: '#26a641', high: '#39d353', accent: '#3fb950' },
+  github: { low: '#0e4429', mid: '#26a641', high: '#39d353', accent: '#3fb950' },
   moss: { low: '#0e4429', mid: '#26a641', high: '#39d353', accent: '#3fb950' },
   ember: { low: '#5a2400', mid: '#db6d28', high: '#ffa657', accent: '#f0883e' },
   coral: { low: '#5c0e0e', mid: '#da3633', high: '#ff7b72', accent: '#ff7b72' },
@@ -48,7 +48,7 @@ export type PaletteId = keyof typeof PALETTES
 
 const channels = (hex: string) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16))
 
-export const mixHex = (from: string, to: string, amount: number): string => {
+const mixHex = (from: string, to: string, amount: number): string => {
   const a = channels(from)
   const b = channels(to)
   const mixed = a.map((value, index) => Math.round(value + ((b[index] ?? value) - value) * amount))

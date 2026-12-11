@@ -6,11 +6,11 @@ import { CARD, mixPalette, type Palette } from '../render/theme'
 
 const BUDDY = { cell: 5, floor: CARD.footer + 16, side: 28, clearance: 18 }
 
-export type Frame = { ops: Op[]; palette: Palette; days: readonly number[]; handle: string; year: number; buddy?: Portrait }
+export type Frame = { ops: Op[]; palette: Palette; days: readonly number[]; handle: string; year: number; host: string; buddy?: Portrait }
 
 export type Backdrop = { image: CanvasImageSource | null; palette: Palette }
 
-export type Moment = { seconds?: number; fade?: number; next?: Backdrop }
+type Moment = { seconds?: number; fade?: number; next?: Backdrop }
 
 export const surface = () => {
   const canvas = document.createElement('canvas')
@@ -42,7 +42,7 @@ export const paintFrame = (ctx: CanvasRenderingContext2D, frame: Frame, image: C
   ctx.globalAlpha = 1 - fade
   paintOps(ctx, frame.ops, frame.palette, seconds)
   ctx.restore()
-  const footer = paintFooter(ctx, next ? mixPalette(frame.palette, next.palette, blend) : frame.palette, frame.handle, frame.year)
+  const footer = paintFooter(ctx, next ? mixPalette(frame.palette, next.palette, blend) : frame.palette, frame.handle, frame.year, frame.host)
   const room = { left: footer.left + BUDDY.side, right: footer.right - BUDDY.side, top: bottomOf(frame.ops) + BUDDY.clearance, floor: BUDDY.floor }
   const fitted = frame.buddy && fitPortrait(frame.buddy, room, BUDDY.cell)
   if (!fitted) return

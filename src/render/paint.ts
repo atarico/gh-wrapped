@@ -78,7 +78,7 @@ export const settleOf = (ops: Op[]) =>
 
 export const MARK_SIZE = MARK.cell * 3 + MARK.gap * 2
 
-export const paintMark = (ctx: CanvasRenderingContext2D, palette: Palette, left: number, top: number) => {
+const paintMark = (ctx: CanvasRenderingContext2D, palette: Palette, left: number, top: number) => {
   MARK_LEVELS.forEach((level, index) => {
     ctx.beginPath()
     ctx.roundRect(left + (index % 3) * (MARK.cell + MARK.gap), top + Math.floor(index / 3) * (MARK.cell + MARK.gap), MARK.cell, MARK.cell, MARK.radius)
@@ -87,9 +87,8 @@ export const paintMark = (ctx: CanvasRenderingContext2D, palette: Palette, left:
   })
 }
 
-export const paintFooter = (ctx: CanvasRenderingContext2D, palette: Palette, handle: string, year: number) => {
+export const paintFooter = (ctx: CanvasRenderingContext2D, palette: Palette, handle: string, year: number, host: string) => {
   const signature = `@${handle} · ${year}`
-  const host = location.host
   const start = CARD.side + MARK_SIZE + FOOTER.gap
   ctx.save()
   paintMark(ctx, palette, CARD.side, CARD.footer - MARK_SIZE / 2)

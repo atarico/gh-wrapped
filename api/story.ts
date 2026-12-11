@@ -1,8 +1,8 @@
 import { clearCookie, readCookie } from '../server/cookies.js'
 import { TOKEN_COOKIE } from '../server/oauth.js'
 import { revokeToken } from '../server/revoke.js'
-import { YEAR, isFresh, readStory, saveStory } from '../server/stories.js'
-import { LOGIN } from '../src/project.js'
+import { isFresh, readStory, saveStory } from '../server/stories.js'
+import { LOGIN, YEAR } from '../src/project.js'
 import { generateWrapped, viewerLogin } from '../src/wrapped/generate.js'
 import type { StoryEvent } from '../src/wrapped/progress.js'
 
@@ -46,11 +46,11 @@ export async function POST(request: Request): Promise<Response> {
         console.error('story generation failed', error)
         send({ type: 'failed' })
       }
+      await revokeToken(token)
       if (listening) {
         listening = false
         controller.close()
       }
-      await revokeToken(token)
     },
     cancel() {
       listening = false

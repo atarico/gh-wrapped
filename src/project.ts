@@ -3,6 +3,8 @@ export const REPOSITORY = {
   api: 'https://api.github.com/repos/atarico/gh-wrapped',
 } as const
 
+export const YEAR = 2026
+
 export const AUTHOR = {
   handle: 'atarico',
   url: 'https://github.com/atarico',

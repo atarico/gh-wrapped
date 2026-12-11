@@ -4,6 +4,7 @@ import { embeddedAvatar } from '../server/avatar.js'
 import { readStory } from '../server/stories.js'
 import { ASSET_TIMEOUT, within } from '../server/timeout.js'
 import { LOGIN } from '../src/project.js'
+import { MARK_LEVELS, levelsOf } from '../src/render/marks.js'
 import { en } from '../src/story/copy/en.js'
 import type { Wrapped } from '../src/wrapped/types.js'
 
@@ -16,19 +17,17 @@ const PAPER = '#e6edf3'
 const MUTED = '#8b949e'
 const CANVAS = '#0d1117'
 const BORDER = '#30363d'
-const LEVELS = [1, 3, 4, 0, 2, 3, 1, 0, 2]
 const SHADES = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']
 const MARK_CELL = 8
 const MARK_GAP = 3
 const MARK_SIZE = MARK_CELL * 3 + MARK_GAP * 2
 const MARK_PIXELS = 36
 const GRID = { pitch: 40, cell: 30, radius: 6 }
-const QUARTILES = [0.25, 0.5, 0.75]
 const FADE = { center: 0.14, edge: 0.85 }
 const LATIN = /^[\x20-\x7e -ɏ]+$/
 
 const mark = (): string => {
-  const cells = LEVELS.map(
+  const cells = MARK_LEVELS.map(
     (level, index) =>
       `<rect x="${(index % 3) * (MARK_CELL + MARK_GAP)}" y="${Math.floor(index / 3) * (MARK_CELL + MARK_GAP)}" width="${MARK_CELL}" height="${MARK_CELL}" rx="2" fill="${SHADES[level]}"/>`,
   ).join('')
@@ -36,11 +35,6 @@ const mark = (): string => {
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
 }
 
-const levelsOf = (days: readonly number[]) => {
-  const active = days.filter((count) => count > 0).sort((a, b) => a - b)
-  const limits = QUARTILES.map((share) => active[Math.floor(share * (active.length - 1))] ?? 0)
-  return (count: number) => (count > 0 ? 1 + limits.filter((limit) => count > limit).length : 0)
-}
 
 const grid = (days: readonly number[]): string => {
   const level = levelsOf(days)

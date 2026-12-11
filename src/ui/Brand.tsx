@@ -6,7 +6,7 @@ const RADIUS = 2
 const SIZE = CELL * 3 + GAP * 2
 const NAME = 'gh-wrapped'
 
-export function Mark({ size }: { size?: number }) {
+function Mark({ size }: { size?: number }) {
   return (
     <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width={size} height={size} aria-hidden>
       {MARK_LEVELS.map((level, index) => (
