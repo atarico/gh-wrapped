@@ -812,6 +812,20 @@ select:focus-visible,
   list-style: none;
 }
 
+.destinations[data-native='true'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.destinations li[data-primary='true'] button {
+  border-color: var(--edge);
+  background: var(--green);
+  color: #fff;
+}
+
+.destinations li[data-primary='true'] button:hover:not(:disabled) {
+  background: var(--green-hover);
+}
+
 .destinations a,
 .destinations button {
   display: flex;

@@ -10,10 +10,10 @@ import type { Locale } from '../story/locale'
 import type { Slide } from '../story/slides'
 import type { Wrapped } from '../wrapped/types'
 import type { BuddyCue } from './Buddy'
-import { linkedinIntent, xIntent } from './intents'
+import { LINKEDIN_FEED, linkedinIntent, postText, xIntent } from './intents'
 
 type Scope = 'slide' | 'story'
-type Destination = 'instagram' | 'linkedin' | 'x' | 'link' | 'download'
+type Destination = 'instagram' | 'linkedin' | 'x' | 'native' | 'link' | 'download'
 type Task =
   | { status: 'idle' }
   | { status: 'busy'; percent: number | null }
@@ -49,12 +49,23 @@ const DOWNLOAD = 'M8 2.5v7.5m0 0L5 7m3 3 3-3M3 13h10'
 const LINK =
   'M6.9 9.1a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.7.7M9.1 6.9a3 3 0 0 0-4.2 0L2.6 9.2a3 3 0 0 0 4.2 4.2l.7-.7'
 
-const DESTINATIONS: { id: Destination; name: string; path: string; stroke: boolean }[] = [
-  { id: 'instagram', name: 'Instagram', path: INSTAGRAM, stroke: true },
-  { id: 'linkedin', name: 'LinkedIn', path: LINKEDIN, stroke: false },
-  { id: 'x', name: 'X', path: X, stroke: false },
-  { id: 'link', name: '', path: LINK, stroke: true },
-  { id: 'download', name: '', path: DOWNLOAD, stroke: true },
+const POPUP_FEATURES = 'noopener,noreferrer'
+
+type Entry = { id: Destination; path: string; stroke: boolean }
+
+const DESKTOP: Entry[] = [
+  { id: 'instagram', path: INSTAGRAM, stroke: true },
+  { id: 'linkedin', path: LINKEDIN, stroke: false },
+  { id: 'x', path: X, stroke: false },
+  { id: 'link', path: LINK, stroke: true },
+  { id: 'download', path: DOWNLOAD, stroke: true },
+]
+
+const PHONE: Entry[] = [
+  { id: 'native', path: SHARE, stroke: true },
+  { id: 'linkedin', path: LINKEDIN, stroke: false },
+  { id: 'x', path: X, stroke: false },
+  { id: 'link', path: LINK, stroke: true },
 ]
 
 export const ShareIcon = () => (
@@ -90,7 +101,17 @@ function Body({ ui, locale, slides, slide, wrapped, own, buddy, onClose, onCue }
 
   const finish = (outcome: Delivery, destination: Destination) => {
     if (outcome === 'cancelled') return setTask({ status: 'idle' })
-    const text = outcome === 'shared' ? ui.shared : destination === 'instagram' && !native ? ui.savedInstagram : ui.saved
+    const image = scope === 'slide'
+    const text =
+      outcome === 'shared'
+        ? ui.shared
+        : destination === 'instagram'
+          ? ui.savedInstagram
+          : destination === 'linkedin'
+            ? image ? ui.linkedinImage : ui.linkedinVideo
+            : destination === 'x'
+              ? image ? ui.xImage : ui.xVideo
+              : ui.saved
     setTask({ status: 'done', text })
   }
 
@@ -147,8 +168,14 @@ function Body({ ui, locale, slides, slide, wrapped, own, buddy, onClose, onCue }
     setTask(copied ? { status: 'done', text: ui.copied } : { status: 'failed' })
   }
 
+  const post = (destination: 'linkedin' | 'x') => {
+    navigator.clipboard?.writeText(postText(ui, login, wrapped.year, own)).catch(() => undefined)
+    window.open(destination === 'x' ? xIntent(ui, login, wrapped.year, own) : LINKEDIN_FEED, '_blank', POPUP_FEATURES)
+  }
+
   const pick = (destination: Destination) => {
     if (destination === 'link') return copyLink()
+    if (destination === 'linkedin' || destination === 'x') post(destination)
     if (scope === 'story' && ahead?.status === 'ready') return hand(ahead.file, destination)
     if (scope === 'story' && ahead?.status === 'running') {
       waiting.current = destination
@@ -157,6 +184,16 @@ function Body({ ui, locale, slides, slide, wrapped, own, buddy, onClose, onCue }
     }
     produce(destination)
   }
+
+  const labelOf = (id: Destination) =>
+    ({
+      instagram: 'Instagram',
+      linkedin: native ? ui.postLinkedin : 'LinkedIn',
+      x: native ? ui.postX : 'X',
+      native: scope === 'story' ? ui.shareVideo : ui.shareImage,
+      link: ui.copyLink,
+      download: ui.download,
+    })[id]
 
   const meter = task.status === 'busy' ? task.percent : scope === 'story' && ahead?.status === 'running' && task.status === 'idle' ? ahead.percent : null
   const note = { idle: '', busy: ui.rendering, ready: ui.videoReady, done: task.status === 'done' ? task.text : '', failed: ui.failed }[task.status]
@@ -185,18 +222,18 @@ function Body({ ui, locale, slides, slide, wrapped, own, buddy, onClose, onCue }
           ))}
         </fieldset>
       )}
-      <ul className="destinations">
-        {DESTINATIONS.filter(({ id }) => id !== 'download' || !native).map(({ id, name, path, stroke }) => {
-          const label = id === 'link' ? ui.copyLink : id === 'download' ? ui.download : name
+      <ul className="destinations" data-native={native}>
+        {(native ? PHONE : DESKTOP).map(({ id, path, stroke }) => {
+          const label = labelOf(id)
           const icon = (
             <svg viewBox="0 0 16 16" aria-hidden data-stroke={stroke}>
               <path d={path} />
             </svg>
           )
-          const href = id === 'x' ? xIntent(ui, login, wrapped.year, own) : id === 'linkedin' ? linkedinIntent(login) : null
+          const href = native ? (id === 'x' ? xIntent(ui, login, wrapped.year, own) : id === 'linkedin' ? linkedinIntent(login) : null) : null
           return (
-            <li key={id}>
-              {href && !native ? (
+            <li key={id} data-primary={id === 'native'}>
+              {href ? (
                 <a href={href} target="_blank" rel="noreferrer">
                   {icon}
                   <span>{label}</span>
@@ -211,7 +248,7 @@ function Body({ ui, locale, slides, slide, wrapped, own, buddy, onClose, onCue }
           )
         })}
       </ul>
-      {native && <p className="hint">{ui.phoneHint}</p>}
+      {native && <p className="hint">{ui.pickApp}</p>}
       {meter !== null && (
         <div className="meter" aria-hidden>
           <i style={{ width: `${meter}%` }} />

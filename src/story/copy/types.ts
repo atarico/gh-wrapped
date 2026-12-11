@@ -13,7 +13,15 @@ export type Copy = {
     thisSlide: string
     wholeStory: string
     shareNow: string
-    phoneHint: string
+    shareVideo: string
+    shareImage: string
+    pickApp: string
+    postLinkedin: string
+    postX: string
+    linkedinVideo: string
+    linkedinImage: string
+    xVideo: string
+    xImage: string
     savedInstagram: string
     shared: string
     previous: string
