@@ -26,7 +26,7 @@ test('personalises the title, description, url and preview image', () => {
   assert.doesNotMatch(html, /og:image:(width|height)/)
 })
 
-for (const name of ['0;url=https://example.invalid/$2 http-equiv=refresh x=y', '$&', "$'", '$`', '$1', '$$', 'a <b> & "c"']) {
+for (const name of ['0;url=https://example.invalid/$2 http-equiv=refresh x=y', '$&', "$'", '$`', '$1', '$$', 'cash$', 'Ke$ha', 'a <b> & "c"']) {
   test(`keeps the display name ${JSON.stringify(name)} as plain text`, () => {
     const html = personalised(SHELL, ORIGIN, 'someone', name, 2026)
     const reference = personalised(SHELL, ORIGIN, 'someone', 'Someone', 2026)
