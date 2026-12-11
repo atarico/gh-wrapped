@@ -54,18 +54,21 @@ const make = async (onProgress: (progress: Progress) => void): Promise<State> =>
   const response = await fetch('/api/story', { method: 'POST' })
   if (!response.ok || !response.body) return { status: 'failed' }
   let progress = emptyProgress()
-  let outcome: State = { status: 'failed' }
-  await readEvents(response.body, (event) => {
-    if (outcome.status !== 'failed') return
+  let made: State | null = null
+  let announce = (_state: State) => {}
+  const ready = new Promise<State>((resolve) => (announce = resolve))
+  const reading = readEvents(response.body, (event) => {
+    if (made) return
     if (event.type === 'ready') {
       claim(event.login)
-      outcome = { status: 'made', login: event.login, progress: complete(progress) }
+      made = { status: 'made', login: event.login, progress: complete(progress) }
+      announce(made)
       return
     }
     progress = advance(progress, event)
     onProgress(progress)
-  })
-  return outcome
+  }).then((): State => ({ status: 'failed' }))
+  return Promise.race([ready, reading])
 }
 
 const forgetStory = async (locale: Locale): Promise<State> => {

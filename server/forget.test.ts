@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { forgetStory, intentOfState, stateOf, type ForgetDeps } from './forget.js'
+import { forgetStory, intentOfState, requestedIntent, stateOf, type ForgetDeps } from './forget.js'
 
 const fakes = (overrides: Partial<ForgetDeps> = {}) => {
   const calls = { deleted: [] as string[], revoked: [] as string[] }
@@ -71,4 +71,14 @@ test('reads the intent from the state, anything unknown means make', () => {
   assert.equal(intentOfState('id.es.other'), 'make')
   assert.equal(intentOfState('id.es.FORGET'), 'make')
   assert.equal(intentOfState(''), 'make')
+})
+
+test('only honours forget when the sign-in starts from this site', () => {
+  assert.equal(requestedIntent('forget', 'same-origin'), 'forget')
+  assert.equal(requestedIntent('forget', 'cross-site'), 'make')
+  assert.equal(requestedIntent('forget', 'same-site'), 'make')
+  assert.equal(requestedIntent('forget', 'none'), 'make')
+  assert.equal(requestedIntent('forget', null), 'make')
+  assert.equal(requestedIntent(null, 'same-origin'), 'make')
+  assert.equal(requestedIntent('other', 'same-origin'), 'make')
 })

@@ -25,8 +25,10 @@ export type Sources = {
   now: () => Date
 }
 
+const RETRY_WINDOW_MS = 200_000
+
 export const realSources: Sources = {
-  graph: (token) => resilientGraph(token),
+  graph: (token) => resilientGraph(token, fetch, { deadline: Date.now() + RETRY_WINDOW_MS }),
   profile: fetchProfile,
   stars: fetchStars,
   external: fetchExternal,

@@ -12,6 +12,8 @@ const LANGUAGE = /^[a-z]{2}$/
 
 export const intentOf = (asked: string | null): Intent => (asked === 'forget' ? 'forget' : 'make')
 
+export const requestedIntent = (asked: string | null, site: string | null): Intent => (site === 'same-origin' ? intentOf(asked) : 'make')
+
 export const stateOf = (id: string, asked: string | null, intent: Intent): string => {
   const requested = asked ?? ''
   const lang = LANGUAGE.test(requested) ? requested : 'en'

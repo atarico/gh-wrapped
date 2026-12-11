@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createGraph, fetchCommits, fetchProfile, withRetry, type Graph } from './github.js'
-import type { Failure } from './http.js'
+import { retrying, type Failure } from './http.js'
 
 type Reply = Response | Error
 
@@ -132,13 +132,6 @@ test('reads every history page of a normal repository', async () => {
   assert.deepEqual(commits[0], { repo: 'a/b', sha: 'abc', message: 'work', at: Date.parse('2026-01-02T03:04:05Z'), additions: 2, deletions: 1 })
 })
 
-test('stops paging a huge repository after thirty pages', async () => {
-  let pages = 0
-  const graph = (async () => history((pages++, true))) as Graph
-  assert.equal((await fetchCommits(graph, 'a/b', 'u1', { since: 's', until: 'u' })).length, 30)
-  assert.equal(pages, 30)
-})
-
 test('keeps the calendar days up to the injected today', async () => {
   const days = ['2026-03-01', '2026-03-02', '2026-03-03'].map((date, index) => ({ date, contributionCount: index + 1 }))
   const graph = (async () => ({
@@ -164,4 +157,27 @@ test('keeps the calendar days up to the injected today', async () => {
   const profile = await fetchProfile(graph, 'ada', 2026, () => new Date('2026-03-02T12:00:00Z'))
   assert.deepEqual(profile.days, [1, 2])
   assert.equal(profile.name, 'ada')
+})
+
+test('reads every page of a repository history', async () => {
+  const pages = 31
+  const fake = (async (_query: string, variables: Record<string, unknown>) => {
+    const page = variables.after === null ? 0 : Number(variables.after)
+    const nodes = Array.from({ length: 100 }, (_, index) => ({ oid: `${page}-${index}`, messageHeadline: 'm', authoredDate: '2026-03-01T10:00:00Z', additions: 1, deletions: 0 }))
+    return { repository: { defaultBranchRef: { target: { history: { nodes, pageInfo: { hasNextPage: page + 1 < pages, endCursor: String(page + 1) } } } } } }
+  }) as Parameters<typeof fetchCommits>[0]
+  const commits = await fetchCommits(fake, 'o/r', 'id', { since: '2026-01-01T00:00:00Z', until: '2027-01-01T00:00:00Z' } as unknown as Parameters<typeof fetchCommits>[3])
+  assert.equal(commits.length, 3100)
+})
+
+test('stops retrying once the run deadline would pass', async () => {
+  let calls = 0
+  const attempt = async () => {
+    calls++
+    throw Object.assign(new Error('GitHub 503'), { status: 503 })
+  }
+  const clock = { at: 1_000 }
+  const options = { now: () => clock.at, sleep: async (ms: number) => void (clock.at += ms), deadline: 1_100 }
+  await assert.rejects(retrying(attempt, options))
+  assert.equal(calls, 1)
 })

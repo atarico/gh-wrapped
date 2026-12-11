@@ -8,6 +8,7 @@ export type RetryOptions = {
   backoffMs: number
   sleep: (ms: number) => Promise<void>
   now: () => number
+  deadline: number
 }
 
 export const REQUEST_TIMEOUT_MS = 30_000
@@ -42,10 +43,11 @@ const DEFAULTS: RetryOptions = {
   backoffMs: 500,
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   now: Date.now,
+  deadline: Number.POSITIVE_INFINITY,
 }
 
 export const retrying = async <R>(attempt: () => Promise<R>, options: Partial<RetryOptions> = {}): Promise<R> => {
-  const { retries, budgetMs, backoffMs, sleep, now } = { ...DEFAULTS, ...options }
+  const { retries, budgetMs, backoffMs, sleep, now, deadline } = { ...DEFAULTS, ...options }
   const started = now()
   for (let tried = 0; ; tried++) {
     try {
@@ -53,7 +55,7 @@ export const retrying = async <R>(attempt: () => Promise<R>, options: Partial<Re
     } catch (error) {
       if (!isTransient(error) || tried >= retries) throw error
       const wait = error.waitMs ?? backoffMs * 2 ** tried
-      if (now() - started + wait > budgetMs) throw error
+      if (now() - started + wait > budgetMs || now() + wait > deadline) throw error
       await sleep(wait)
     }
   }

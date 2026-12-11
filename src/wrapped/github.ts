@@ -3,7 +3,6 @@ import type { Commit, External, OrgActivity, Profile, Stars } from './types.js'
 
 const ENDPOINT = 'https://api.github.com/graphql'
 const PAGE = 100
-const HISTORY_PAGES = 30
 
 export type Graph = <T>(query: string, variables: Record<string, unknown>) => Promise<T>
 
@@ -207,7 +206,8 @@ export const withRetry =
   <T>(query: string, variables: Record<string, unknown>) =>
     retrying(() => graph<T>(query, variables), options)
 
-export const resilientGraph = (token: string, fetcher: Fetcher = fetch): Graph => withRetry(createGraph(token, fetcher))
+export const resilientGraph = (token: string, fetcher: Fetcher = fetch, options: Partial<RetryOptions> = {}): Graph =>
+  withRetry(createGraph(token, fetcher), options)
 
 const rankOrgs = (entries: Owned[]): OrgActivity[] => {
   const orgs = new Map<string, OrgActivity>()
@@ -304,7 +304,7 @@ export const fetchCommits = async (graph: Graph, repo: string, author: string, w
   const [owner, name] = repo.split('/')
   const commits: Commit[] = []
   let after: string | null = null
-  for (let page = 0; page < HISTORY_PAGES; page++) {
+  for (;;) {
     const data: HistoryData = await graph<HistoryData>(HISTORY, { owner, name, author, after, ...window })
     const history = data.repository?.defaultBranchRef?.target.history
     if (!history) break
