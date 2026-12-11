@@ -8,8 +8,25 @@ type Frame = { ctx: CanvasRenderingContext2D; x: number; y: number; width: numbe
 const TURN = Math.PI * 2
 const GRID = 7
 const LEVELS = 4
+const MIDDLE = (GRID - 1) / 2
+const LAST_DAY = 365
 
 const easeOut = (amount: number) => 1 - (1 - Math.min(1, Math.max(0, amount))) ** 3
+
+type Wave = { speed: number; spread: number }
+
+const WAVES = {
+  emblem: { speed: 1.8, spread: 4.3 },
+  clock: { speed: 1.6, spread: 60 },
+  year: { speed: 2.2, spread: 300 },
+  months: { speed: 1.8, spread: 16 },
+  avatar: { speed: 1.5, spread: 1 },
+  badges: { speed: 2, spread: 5 },
+} satisfies Record<string, Wave>
+
+const popOf = (reveal: number, { speed, spread }: Wave, place = 0) => easeOut(reveal * speed - place / spread)
+
+const doneAt = ({ speed, spread }: Wave, last = 0) => (1 + last / spread) / speed
 
 const hash = (column: number, row: number) => {
   const value = Math.sin(column * 127.1 + row * 311.7) * 43758.5453
@@ -40,8 +57,7 @@ const paintEmblem = ({ ctx, x, y, width: size, palette, reveal }: Frame, archety
   for (let row = 0; row < GRID; row++) {
     for (let column = 0; column < GRID; column++) {
       const level = Math.min(LEVELS, pattern(column, row))
-      const distance = Math.hypot(column - 3, row - 3) / 4.3
-      const pop = easeOut(reveal * 1.8 - distance)
+      const pop = popOf(reveal, WAVES.emblem, Math.hypot(column - MIDDLE, row - MIDDLE))
       if (pop <= 0) continue
       const side = tile * (0.6 + 0.4 * pop)
       const left = x + column * cell + (cell - side) / 2
@@ -72,7 +88,7 @@ const paintClock = ({ ctx, x, y, width: size, palette, reveal }: Frame, hours: n
   hours.forEach((value, hour) => {
     const angle = (hour / 24) * TURN - Math.PI / 2
     const weight = value / most
-    const grow = easeOut(reveal * 1.6 - hour / 60)
+    const grow = popOf(reveal, WAVES.clock, hour)
     const length = 6 + reachable * weight * grow
     const tint = hour === peak ? palette.high : ramp(palette, 0.15 + weight * 0.6)
     ctx.strokeStyle = tint
@@ -136,7 +152,7 @@ const paintYear = ({ ctx, x, y, width, height, palette, reveal }: Frame, year: n
       const index = start + day
       const slot = lead + day
       const level = levelOf(days[index] ?? 0, ranked)
-      const pop = easeOut(reveal * 2.2 - index / 300)
+      const pop = popOf(reveal, WAVES.year, index)
       if (pop <= 0) continue
       ctx.save()
       ctx.globalAlpha *= pop
@@ -157,7 +173,7 @@ const paintMonths = ({ ctx, x, y, width, height, palette, reveal }: Frame, total
   const most = Math.max(1, ...totals)
 
   totals.forEach((value, month) => {
-    const grow = easeOut(reveal * 1.8 - month / 16)
+    const grow = popOf(reveal, WAVES.months, month)
     const size = Math.max(bar, tallest * (value / most) * grow)
     const left = x + month * slot + (slot - bar) / 2
     ctx.save()
@@ -181,7 +197,7 @@ const paintMonths = ({ ctx, x, y, width, height, palette, reveal }: Frame, total
 
 const paintAvatar = ({ ctx, x, y, width: size, palette, reveal }: Frame, url: string) => {
   const image = imageOf(url)
-  const radius = (size / 2) * (0.9 + 0.1 * easeOut(reveal * 1.5))
+  const radius = (size / 2) * (0.9 + 0.1 * popOf(reveal, WAVES.avatar))
   const cx = x + size / 2
   const cy = y + size / 2
   ctx.save()
@@ -228,7 +244,7 @@ const paintBadges = ({ ctx, x, y, width, palette, reveal }: Frame, items: { url:
     const inRow = row === rows - 1 ? items.length - row * SHELF_COLUMNS : SHELF_COLUMNS
     const left = x + (width - inRow * slot) / 2 + (index % SHELF_COLUMNS) * slot + (slot - size) / 2
     const top = y + row * 250
-    const pop = easeOut(reveal * 2 - index / 5)
+    const pop = popOf(reveal, WAVES.badges, index)
     const image = imageOf(item.url)
     if (pop <= 0) return
     ctx.save()
@@ -255,4 +271,14 @@ export const paintVisual = (ctx: CanvasRenderingContext2D, op: VisualOp, palette
   else if (op.visual.kind === 'months') paintMonths(frame, op.visual.totals, op.visual.peak, op.visual.months)
   else if (op.visual.kind === 'year') paintYear(frame, op.visual.year, op.visual.days, op.visual.months)
   else paintEmblem(frame, op.visual.archetype)
+}
+
+export const revealedAt = (visual: VisualOp['visual']) => {
+  if (visual.kind === 'clock') return doneAt(WAVES.clock, visual.hours.length - 1)
+  if (visual.kind === 'avatar') return doneAt(WAVES.avatar)
+  if (visual.kind === 'badges') return doneAt(WAVES.badges, visual.items.length - 1)
+  if (visual.kind === 'logo') return 0
+  if (visual.kind === 'months') return doneAt(WAVES.months, visual.totals.length - 1)
+  if (visual.kind === 'year') return doneAt(WAVES.year, LAST_DAY)
+  return doneAt(WAVES.emblem, Math.hypot(MIDDLE, MIDDLE))
 }

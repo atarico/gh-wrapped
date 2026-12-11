@@ -1,15 +1,14 @@
 import { AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality, canEncodeAudio, canEncodeVideo } from 'mediabunny'
-import { paintBackdrop } from '../render/paint'
+import { paintBackdrop, settleOf } from '../render/paint'
 import { CARD, type Palette } from '../render/theme'
 import { sessionTrack } from '../sound/tracks'
 import { paintFrame, surface, type Frame } from './frame'
 import { PROFILES, VIDEO_SIZE } from './support'
-import { FPS, beatOf, durationOf, framesOf } from './timeline'
+import { FPS, beatOf, durationOf, framesOf, shotsOf, type Beat } from './timeline'
 
 const VIDEO_BITRATE = 2_500_000
 const SIZE_BUDGET = 22_000_000
 const AUDIO_BITRATE = 128_000
-const KEY_FRAME_SECONDS = 2
 const SAMPLE_RATE = 48_000
 const CHANNELS = 2
 const FADE_IN = 0.5
@@ -72,7 +71,7 @@ export const renderVideo = async ({ frames, name }: VideoInput, { signal, onProg
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
   ctx.setTransform(VIDEO_SIZE.width / CARD.width, 0, 0, VIDEO_SIZE.height / CARD.height, 0, 0)
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() })
-  const video = new CanvasSource(canvas, { codec: 'avc', quality, keyFrameInterval: KEY_FRAME_SECONDS, ...option })
+  const video = new CanvasSource(canvas, { codec: 'avc', quality, ...option })
   const music = audio && new AudioBufferSource({ codec: 'aac', quality: AUDIO.quality })
   output.addVideoTrack(video, { frameRate: FPS })
   if (music) output.addAudioTrack(music)
@@ -81,15 +80,19 @@ export const renderVideo = async ({ frames, name }: VideoInput, { signal, onProg
     if (music && audio) await music.add(audio)
     music?.close()
     const total = framesOf(frames.length)
-    for (let index = 0; index < total; index++) {
+    let slide = -1
+    const settles = frames.map((frame) => settleOf(frame.ops))
+    const settled = (beat: Beat) => beat.fade === 0 && (beat.index === 0 || beat.seconds >= (settles[beat.index] ?? Infinity))
+    for (const [step, { frame: index, count }] of shotsOf(frames.length, settled).entries()) {
       signal.throwIfAborted()
       const beat = beatOf(index, frames.length)
       const frame = frames[beat.index] as Frame
       const next = frames[beat.index + 1]
       paintFrame(ctx, frame, imageOf(frame.palette), { seconds: beat.index === 0 ? undefined : beat.seconds, fade: beat.fade, next: next && { image: imageOf(next.palette), palette: next.palette } })
-      await video.add(index / FPS, 1 / FPS)
-      if (index % YIELD_EVERY === 0) onProgress(index / total)
-      if (background || index % YIELD_EVERY === 0) await pause()
+      await video.add(index / FPS, count / FPS, { keyFrame: beat.index !== slide })
+      slide = beat.index
+      if (step % YIELD_EVERY === 0) onProgress(index / total)
+      if (background || step % YIELD_EVERY === 0) await pause()
     }
     video.close()
     await output.finalize()

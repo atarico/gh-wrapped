@@ -1,11 +1,12 @@
 import { fontOf, type Op, type PanelOp, type TextOp, type Tone } from './layout'
 import { BORDER, CARD, FG, FONT, INK, MUTED, SURFACE, alpha, ramp, type Palette } from './theme'
-import { paintVisual } from './visuals'
+import { paintVisual, revealedAt } from './visuals'
 
 const STAGGER = 0.16
 const RISE = 0.7
 const DRIFT = 28
 const SETTLED = 10
+const REVEAL = 1.4
 const CHIP = { pad: 22, height: 1.7, fill: 0.1, stroke: 0.45 }
 const PANEL_RADIUS = 24
 const GRID = { cell: 32, pitch: 40, rows: 7, margin: 44, radius: 7, fade: 0.78 }
@@ -68,10 +69,13 @@ export const paintOps = (ctx: CanvasRenderingContext2D, ops: Op[], palette: Pale
     else if (op.kind === 'rule') {
       ctx.fillStyle = BORDER
       ctx.fillRect(op.x, op.y - 1, op.width, 2)
-    } else paintVisual(ctx, op, palette, Math.max(0, local) / 1.4)
+    } else paintVisual(ctx, op, palette, Math.max(0, local) / REVEAL)
     ctx.restore()
   }
 }
+
+export const settleOf = (ops: Op[]) =>
+  Math.max(0, ...ops.map((op) => op.order * STAGGER + Math.max(RISE, op.kind === 'visual' ? revealedAt(op.visual) * REVEAL : 0)))
 
 export const MARK_SIZE = MARK.cell * 3 + MARK.gap * 2
 
