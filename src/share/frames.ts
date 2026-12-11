@@ -4,6 +4,7 @@ import { PALETTES } from '../render/theme'
 import type { Slide } from '../story/slides'
 import type { Wrapped } from '../wrapped/types'
 import type { Frame } from './frame'
+import type { VideoInput } from './video'
 
 export const frameOf = (slide: Slide, wrapped: Wrapped, buddy: boolean): Frame => ({
   ops: layoutSlide(slide),
@@ -14,6 +15,11 @@ export const frameOf = (slide: Slide, wrapped: Wrapped, buddy: boolean): Frame =
   buddy: buddy ? portraitFor(slide.id, wrapped) : undefined,
 })
 
-export const videoNameOf = (wrapped: Wrapped) => `gh-wrapped-${wrapped.user.login}-${wrapped.year}`
+const videoNameOf = (wrapped: Wrapped) => `gh-wrapped-${wrapped.user.login}-${wrapped.year}`
 
 export const videoKeyOf = (wrapped: Wrapped, locale: string, buddy: boolean) => `${wrapped.user.login}:${locale}:${buddy ? 'buddy' : 'plain'}`
+
+export const videoInputOf = (slides: Slide[], wrapped: Wrapped, buddy: boolean): VideoInput => ({
+  frames: slides.map((item) => frameOf(item, wrapped, buddy)),
+  name: videoNameOf(wrapped),
+})

@@ -1,30 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Companion, type Cue } from '../mascot/companion'
 import { bodyPaint, COLUMNS, FLAG, propPaint, ROWS, type Prop } from '../mascot/sprite'
-
-const KEY = 'gh-wrapped:buddy'
-
-export const buddyShown = (): boolean => {
-  try {
-    return localStorage.getItem(KEY) !== 'off'
-  } catch {
-    return true
-  }
-}
-
-const remember = (on: boolean) => {
-  try {
-    localStorage.setItem(KEY, on ? 'on' : 'off')
-  } catch {
-    return
-  }
-}
+import { buddyShown, rememberBuddy } from './owner'
 
 export const useBuddy = () => {
   const [on, setOn] = useState(buddyShown)
   const toggle = useCallback(() => {
     setOn((current) => {
-      remember(!current)
+      rememberBuddy(!current)
       return !current
     })
   }, [])

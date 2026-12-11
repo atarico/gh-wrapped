@@ -1,11 +1,13 @@
 import { AUTHOR } from '../project'
 import { PALETTES } from '../render/theme'
+import type { Cue } from '../mascot/companion'
 import type { Copy } from '../story/copy'
 import { STAGES, finished, fraction, started, type Progress } from '../wrapped/progress'
 import { LOCALES, LOCALE_NAMES, withLocale, type Locale } from '../story/locale'
-import { Buddy, buddyShown } from './Buddy'
+import { Buddy } from './Buddy'
 import { Backdrop, demoDays } from './Backdrop'
 import { Brand } from './Brand'
+import { buddyShown } from './owner'
 import { Star } from './Star'
 
 const SAMPLES = [1, 2, 3]
@@ -28,7 +30,7 @@ const PERCENT = 100
 const BUDDY_HOME = 0.78
 const showBuddy = buddyShown()
 const DEMO = demoDays()
-type Props = { ui: Copy['ui']; locale: Locale; line: string; busy: boolean; mood: 'greet' | 'work' | 'search' | 'done' | 'sad'; progress: Progress | null }
+type Props = { ui: Copy['ui']; locale: Locale; line: string; busy: boolean; mood: Extract<Cue, string>; progress: Progress | null }
 
 const toneOf = (index: number, card: number) => (index * GRID_STRIDE + card * GRID_SHIFT) % GRID_TONES
 

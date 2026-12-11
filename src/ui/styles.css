@@ -267,7 +267,9 @@ body {
   border-radius: 2.6cqw;
   box-shadow: 0 3cqw 8cqw rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
   translate: -50% -50%;
-  animation: deal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: deal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
 }
 
 .samples img:nth-child(1) {
@@ -433,7 +435,9 @@ body {
   align-items: flex-start;
   gap: 2.4cqw;
   pointer-events: none;
-  animation: thanks-in 0.6s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: thanks-in 0.6s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
 }
 
 .thanks a {
@@ -486,12 +490,6 @@ body {
   from {
     opacity: 0;
     translate: 0 3cqw;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .thanks {
-    animation: none;
   }
 }
 
@@ -692,13 +690,17 @@ body {
 
 .buddy-emote svg {
   display: block;
-  animation: buddy-pop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: buddy-pop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
 }
 
 .buddy-emote[data-kind='sleep'] svg {
-  animation:
-    buddy-pop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) both,
-    buddy-drift 1.8s steps(6) 0.32s infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      buddy-pop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) both,
+      buddy-drift 1.8s steps(6) 0.32s infinite;
+  }
 }
 
 .buddy-sparks {
@@ -753,14 +755,6 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .samples img,
-  .buddy-emote svg,
-  .buddy-emote[data-kind='sleep'] svg {
-    animation: none;
-  }
-}
-
 button:focus-visible,
 a:focus-visible,
 select:focus-visible,
@@ -793,7 +787,9 @@ select:focus-visible,
 
 .share-dialog[open],
 .share-dialog[open]::backdrop {
-  animation: dialog-in 0.22s ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: dialog-in 0.22s ease-out;
+  }
 }
 
 @keyframes dialog-in {
@@ -1022,13 +1018,6 @@ select:focus-visible,
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .share-dialog[open],
-  .share-dialog[open]::backdrop {
-    animation: none;
-  }
-}
-
 .buddy-lens,
 .buddy-computer {
   position: absolute;
@@ -1070,7 +1059,9 @@ select:focus-visible,
 }
 
 .buddy[data-search='type'] .buddy-type {
-  animation: buddy-type 0.22s steps(1) infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: buddy-type 0.22s steps(1) infinite;
+  }
 }
 
 @keyframes buddy-type {
@@ -1082,10 +1073,6 @@ select:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .buddy-lens {
     transition: none;
-  }
-
-  .buddy[data-search='type'] .buddy-type {
-    animation: none;
   }
 }
 
@@ -1113,7 +1100,9 @@ select:focus-visible,
   background: var(--surface);
   box-shadow: 0 3cqw 8cqw rgba(0, 0, 0, 0.7);
   translate: -50% -50%;
-  animation: deal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: deal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
 }
 
 .samples > .ghost:nth-child(1) {
@@ -1285,7 +1274,9 @@ select:focus-visible,
 .stages li[data-state='active'] .stage-mark {
   border-color: var(--accent);
   background: var(--accent);
-  animation: stage-pulse 1.2s ease-in-out infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: stage-pulse 1.2s ease-in-out infinite;
+  }
 }
 
 .stages li[data-state='done'] .stage-mark {
@@ -1320,11 +1311,6 @@ select:focus-visible,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .samples > .ghost,
-  .stages li[data-state='active'] .stage-mark {
-    animation: none;
-  }
-
   .ghost i,
   .gauge-fill {
     transition: none;

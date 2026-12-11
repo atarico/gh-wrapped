@@ -11,11 +11,15 @@ const readStars = async (): Promise<number | null> => {
   return ((await response.json()) as { stars: number | null }).stars
 }
 
+let counted: Promise<number | null> | null = null
+
+const stars = (): Promise<number | null> => (counted ??= readStars())
+
 export function Star({ label, compact: brief = false }: { label: string; compact?: boolean }) {
-  const [stars, setStars] = useState<number | null>(null)
+  const [count, setCount] = useState<number | null>(null)
 
   useEffect(() => {
-    readStars().then(setStars, () => setStars(null))
+    stars().then(setCount, () => setCount(null))
   }, [])
 
   return (
@@ -24,7 +28,7 @@ export function Star({ label, compact: brief = false }: { label: string; compact
         <path d={STAR} />
       </svg>
       {!brief && <span>{label}</span>}
-      {stars !== null && stars > 0 && <b>{compact.format(stars)}</b>}
+      {count !== null && count > 0 && <b>{compact.format(count)}</b>}
     </a>
   )
 }

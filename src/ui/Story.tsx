@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { reactionFor } from '../mascot/reactions'
-import { frameOf, videoKeyOf, videoNameOf } from '../share/frames'
-import { startPrerender, stopPrerender } from '../share/prerender'
+import { videoInputOf, videoKeyOf } from '../share/frames'
+import { ensureVideo, stopPrerender } from '../share/prerender'
 import { videoSupported } from '../share/support'
 import { AUTHOR } from '../project'
 import { bottomOf, layoutSlide } from '../render/layout'
@@ -93,7 +93,7 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
     let live = true
     const timer = setTimeout(async () => {
       if (!(await videoSupported()) || !live) return
-      startPrerender(videoKey, () => ({ frames: slides.map((item) => frameOf(item, wrapped, buddy.on)), name: videoNameOf(wrapped) }))
+      ensureVideo(videoKey, () => videoInputOf(slides, wrapped, buddy.on))
     }, PREPARE_DELAY_MS)
     return () => {
       live = false
