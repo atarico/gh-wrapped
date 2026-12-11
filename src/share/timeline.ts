@@ -1,4 +1,4 @@
-export const FPS = 30
+export const FPS = 24
 export const SLIDE_SECONDS = 3.5
 export const LAST_SECONDS = 5
 export const TRANSITION_SECONDS = 0.5

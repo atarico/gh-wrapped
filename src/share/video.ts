@@ -3,10 +3,10 @@ import { paintBackdrop } from '../render/paint'
 import { CARD, type Palette } from '../render/theme'
 import { sessionTrack } from '../sound/tracks'
 import { paintFrame, surface, type Frame } from './frame'
-import { PROFILES } from './support'
+import { PROFILES, VIDEO_SIZE } from './support'
 import { FPS, beatOf, durationOf, framesOf } from './timeline'
 
-const VIDEO_BITRATE = 4_000_000
+const VIDEO_BITRATE = 2_500_000
 const SIZE_BUDGET = 22_000_000
 const AUDIO_BITRATE = 128_000
 const KEY_FRAME_SECONDS = 2
@@ -16,7 +16,7 @@ const FADE_IN = 0.5
 const FADE_OUT = 1.5
 const YIELD_EVERY = 6
 
-const VIDEO = { width: CARD.width, height: CARD.height, frameRate: FPS }
+const VIDEO = { width: VIDEO_SIZE.width, height: VIDEO_SIZE.height, frameRate: FPS }
 const AUDIO = { numberOfChannels: CHANNELS, sampleRate: SAMPLE_RATE, quality: new Quality({ bitrate: AUDIO_BITRATE }) }
 
 export type VideoInput = { frames: Frame[]; name: string }
@@ -68,8 +68,9 @@ export const renderVideo = async ({ frames, name }: VideoInput, { signal, onProg
   const palettes = [...new Set(frames.map((frame) => frame.palette))]
   const images = palettes.map((palette) => still(palette, frames[0]?.days ?? []))
   const imageOf = (palette: Palette) => images[palettes.indexOf(palette)] ?? null
-  const canvas = surface()
+  const canvas = Object.assign(document.createElement('canvas'), { width: VIDEO_SIZE.width, height: VIDEO_SIZE.height })
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
+  ctx.setTransform(VIDEO_SIZE.width / CARD.width, 0, 0, VIDEO_SIZE.height / CARD.height, 0, 0)
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() })
   const video = new CanvasSource(canvas, { codec: 'avc', quality, keyFrameInterval: KEY_FRAME_SECONDS, ...option })
   const music = audio && new AudioBufferSource({ codec: 'aac', quality: AUDIO.quality })
