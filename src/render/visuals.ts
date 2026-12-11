@@ -1,4 +1,5 @@
 import type { ArchetypeId } from '../wrapped/types'
+import { easeOut } from './ease'
 import { imageOf } from './images'
 import type { VisualOp } from './layout'
 import { FONT, alpha, ramp, type Palette } from './theme'
@@ -10,8 +11,6 @@ const GRID = 7
 const LEVELS = 4
 const MIDDLE = (GRID - 1) / 2
 const LAST_DAY = 365
-
-const easeOut = (amount: number) => 1 - (1 - Math.min(1, Math.max(0, amount))) ** 3
 
 type Wave = { speed: number; spread: number }
 
@@ -262,23 +261,39 @@ const paintBadges = ({ ctx, x, y, width, palette, reveal }: Frame, items: { url:
   })
 }
 
-export const paintVisual = (ctx: CanvasRenderingContext2D, op: VisualOp, palette: Palette, reveal: number) => {
-  const frame = { ctx, x: op.x, y: op.y, width: op.width, height: op.height, palette, reveal }
-  if (op.visual.kind === 'clock') paintClock(frame, op.visual.hours, op.visual.peak, op.visual.dial)
-  else if (op.visual.kind === 'avatar') paintAvatar(frame, op.visual.url)
-  else if (op.visual.kind === 'badges') paintBadges(frame, op.visual.items)
-  else if (op.visual.kind === 'logo') paintLogo(frame, op.visual.url)
-  else if (op.visual.kind === 'months') paintMonths(frame, op.visual.totals, op.visual.peak, op.visual.months)
-  else if (op.visual.kind === 'year') paintYear(frame, op.visual.year, op.visual.days, op.visual.months)
-  else paintEmblem(frame, op.visual.archetype)
+type Visual = VisualOp['visual']
+
+type Kind<K extends Visual['kind']> = Extract<Visual, { kind: K }>
+
+const VISUALS: { [K in Visual['kind']]: { paint: (frame: Frame, visual: Kind<K>) => void; revealedAt: (visual: Kind<K>) => number } } = {
+  clock: {
+    paint: (frame, visual) => paintClock(frame, visual.hours, visual.peak, visual.dial),
+    revealedAt: (visual) => doneAt(WAVES.clock, visual.hours.length - 1),
+  },
+  avatar: { paint: (frame, visual) => paintAvatar(frame, visual.url), revealedAt: () => doneAt(WAVES.avatar) },
+  badges: {
+    paint: (frame, visual) => paintBadges(frame, visual.items),
+    revealedAt: (visual) => doneAt(WAVES.badges, visual.items.length - 1),
+  },
+  logo: { paint: (frame, visual) => paintLogo(frame, visual.url), revealedAt: () => 0 },
+  months: {
+    paint: (frame, visual) => paintMonths(frame, visual.totals, visual.peak, visual.months),
+    revealedAt: (visual) => doneAt(WAVES.months, visual.totals.length - 1),
+  },
+  year: {
+    paint: (frame, visual) => paintYear(frame, visual.year, visual.days, visual.months),
+    revealedAt: () => doneAt(WAVES.year, LAST_DAY),
+  },
+  emblem: {
+    paint: (frame, visual) => paintEmblem(frame, visual.archetype),
+    revealedAt: () => doneAt(WAVES.emblem, Math.hypot(MIDDLE, MIDDLE)),
+  },
 }
 
-export const revealedAt = (visual: VisualOp['visual']) => {
-  if (visual.kind === 'clock') return doneAt(WAVES.clock, visual.hours.length - 1)
-  if (visual.kind === 'avatar') return doneAt(WAVES.avatar)
-  if (visual.kind === 'badges') return doneAt(WAVES.badges, visual.items.length - 1)
-  if (visual.kind === 'logo') return 0
-  if (visual.kind === 'months') return doneAt(WAVES.months, visual.totals.length - 1)
-  if (visual.kind === 'year') return doneAt(WAVES.year, LAST_DAY)
-  return doneAt(WAVES.emblem, Math.hypot(MIDDLE, MIDDLE))
+export const paintVisual = (ctx: CanvasRenderingContext2D, op: VisualOp, palette: Palette, reveal: number) => {
+  const frame = { ctx, x: op.x, y: op.y, width: op.width, height: op.height, palette, reveal }
+  const { paint } = VISUALS[op.visual.kind] as { paint: (frame: Frame, visual: Visual) => void }
+  paint(frame, op.visual)
 }
+
+export const revealedAt = (visual: Visual) => (VISUALS[visual.kind] as { revealedAt: (visual: Visual) => number }).revealedAt(visual)

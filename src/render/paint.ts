@@ -1,5 +1,7 @@
+import { easeOut } from './ease'
 import { fontOf, type Op, type PanelOp, type TextOp, type Tone } from './layout'
 import { BORDER, CARD, FG, FONT, INK, MUTED, SURFACE, alpha, ramp, type Palette } from './theme'
+import { MARK_LEVELS, levelsOf } from './marks'
 import { paintVisual, revealedAt } from './visuals'
 
 const STAGGER = 0.16
@@ -10,10 +12,9 @@ const REVEAL = 1.4
 const CHIP = { pad: 22, height: 1.7, fill: 0.1, stroke: 0.45 }
 const PANEL_RADIUS = 24
 const GRID = { cell: 32, pitch: 40, rows: 7, margin: 44, radius: 7, fade: 0.78 }
-const MARK = { cell: 12, gap: 4, radius: 3, levels: [1, 3, 4, 0, 2, 3, 1, 0, 2] }
+const MARK = { cell: 12, gap: 4, radius: 3 }
 const FOOTER = { size: 26, gap: 18 }
 const SUBTLE = '#6e7681'
-const QUARTILES = [0.25, 0.5, 0.75]
 
 const TONES: Record<Tone, (palette: Palette) => string> = {
   accent: (palette) => palette.accent,
@@ -21,8 +22,6 @@ const TONES: Record<Tone, (palette: Palette) => string> = {
   bright: () => FG,
   muted: () => SUBTLE,
 }
-
-const easeOut = (amount: number) => 1 - (1 - Math.min(1, Math.max(0, amount))) ** 3
 
 const levelColor = (palette: Palette, level: number) => (level === 0 ? SURFACE : ramp(palette, (level - 1) / 3))
 
@@ -80,7 +79,7 @@ export const settleOf = (ops: Op[]) =>
 export const MARK_SIZE = MARK.cell * 3 + MARK.gap * 2
 
 export const paintMark = (ctx: CanvasRenderingContext2D, palette: Palette, left: number, top: number) => {
-  MARK.levels.forEach((level, index) => {
+  MARK_LEVELS.forEach((level, index) => {
     ctx.beginPath()
     ctx.roundRect(left + (index % 3) * (MARK.cell + MARK.gap), top + Math.floor(index / 3) * (MARK.cell + MARK.gap), MARK.cell, MARK.cell, MARK.radius)
     ctx.fillStyle = levelColor(palette, level)
@@ -108,12 +107,6 @@ export const paintFooter = (ctx: CanvasRenderingContext2D, palette: Palette, han
   const right = CARD.width - CARD.side - ctx.measureText(signature).width
   ctx.restore()
   return { left, right }
-}
-
-const levelsOf = (days: readonly number[]) => {
-  const active = days.filter((count) => count > 0).sort((a, b) => a - b)
-  const limits = QUARTILES.map((share) => active[Math.floor(share * (active.length - 1))] ?? 0)
-  return (count: number) => (count > 0 ? 1 + limits.filter((limit) => count > limit).length : 0)
 }
 
 export const paintBackdrop = (ctx: CanvasRenderingContext2D, palette: Palette, days: readonly number[]) => {

@@ -1,4 +1,5 @@
 import { fitPortrait, paintPortrait, type Portrait } from '../mascot/portrait'
+import { easeOut } from '../render/ease'
 import { bottomOf, type Op } from '../render/layout'
 import { paintBackdrop, paintFooter, paintOps } from '../render/paint'
 import { CARD, mixPalette, type Palette } from '../render/theme'
@@ -23,15 +24,13 @@ export const toBlob = (canvas: HTMLCanvasElement) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not encode the card'))), 'image/png'),
   )
 
-const ease = (amount: number) => 1 - (1 - amount) ** 3
-
 const paintLayer = (ctx: CanvasRenderingContext2D, { image, palette }: Backdrop, days: readonly number[]) => {
   if (image) ctx.drawImage(image, 0, 0, CARD.width, CARD.height)
   else paintBackdrop(ctx, palette, days)
 }
 
 export const paintFrame = (ctx: CanvasRenderingContext2D, frame: Frame, image: CanvasImageSource | null, { seconds, fade = 0, next }: Moment = {}) => {
-  const blend = ease(fade)
+  const blend = easeOut(fade)
   paintLayer(ctx, { image, palette: frame.palette }, frame.days)
   if (next && blend > 0) {
     ctx.save()
