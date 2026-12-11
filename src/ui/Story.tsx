@@ -21,7 +21,7 @@ import { Sound } from './Sound'
 const BUDDY_HOME = 0.86
 const SLIDE_MS = 7000
 const HOLD_MS = 250
-const PREPARE_DELAY_MS = 4000
+const PREPARE_DELAY_MS = 1000
 const INTERACTIVE = 'button, a, select, input, textarea, dialog'
 
 export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Locale; own: boolean }) {
