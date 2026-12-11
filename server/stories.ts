@@ -28,3 +28,7 @@ export const saveStory = async (wrapped: Wrapped): Promise<void> => {
     on conflict (login, year) do update set data = excluded.data, updated_at = now()
   `
 }
+
+export const deleteStory = async (login: string): Promise<void> => {
+  await database()`delete from stories where login = ${login.toLowerCase()} and year = ${YEAR}`
+}

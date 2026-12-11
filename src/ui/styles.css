@@ -1316,3 +1316,68 @@ select:focus-visible,
     transition: none;
   }
 }
+
+.thanks .forget {
+  margin-top: 1cqw;
+  padding: 1cqw 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 500 2.8cqw/1 'Mona Sans Variable', system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 0.5cqw;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.thanks .forget:hover {
+  color: var(--fg);
+}
+
+.forget-dialog {
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: auto;
+}
+
+.forget-body {
+  display: grid;
+  gap: 12px;
+  padding: 18px 18px 20px;
+}
+
+.forget-body h1 {
+  margin: 0;
+  font: 700 18px/1.2 'Hubot Sans Variable', system-ui, sans-serif;
+}
+
+.forget-body p {
+  margin: 0;
+  color: var(--muted);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.forget-body div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.forget-body button {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #21262d;
+  color: var(--fg);
+  font: 600 14px/1 'Mona Sans Variable', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.forget-body button[data-danger] {
+  border-color: #8e2b2b;
+  color: #ff7b72;
+}
+
+.forget-body button:hover {
+  border-color: var(--muted);
+}

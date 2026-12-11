@@ -16,6 +16,14 @@ export const owns = (login: string): boolean => {
   }
 }
 
+export const release = (login: string) => {
+  try {
+    if (owns(login)) localStorage.removeItem(KEY)
+  } catch {
+    return
+  }
+}
+
 const BUDDY_KEY = 'gh-wrapped:buddy'
 
 export const buddyShown = (): boolean => {

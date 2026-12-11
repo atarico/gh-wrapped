@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { forgetStory, intentOfState, stateOf, type ForgetDeps } from './forget.js'
+
+const fakes = (overrides: Partial<ForgetDeps> = {}) => {
+  const calls = { deleted: [] as string[], revoked: [] as string[] }
+  const deps: ForgetDeps = {
+    viewerLogin: async () => 'Octo-Cat',
+    deleteStory: async (login) => {
+      calls.deleted.push(login)
+    },
+    revokeToken: async (token) => {
+      calls.revoked.push(token)
+    },
+    ...overrides,
+  }
+  return { deps, calls }
+}
+
+test('deletes only the story of the token owner and revokes the token', async () => {
+  const { deps, calls } = fakes()
+  const result = await forgetStory('gho_secret', deps)
+  assert.equal(result.status, 200)
+  assert.deepEqual(result.body, { ok: true, login: 'octo-cat' })
+  assert.deepEqual(calls.deleted, ['Octo-Cat'])
+  assert.deepEqual(calls.revoked, ['gho_secret'])
+})
+
+test('answers 401 without a token and touches nothing', async () => {
+  const { deps, calls } = fakes()
+  const result = await forgetStory(null, deps)
+  assert.equal(result.status, 401)
+  assert.deepEqual(result.body, { error: 'signed-out' })
+  assert.deepEqual(calls, { deleted: [], revoked: [] })
+})
+
+test('revokes the token and answers a generic failure when the delete throws', async () => {
+  const { deps, calls } = fakes({
+    deleteStory: async () => {
+      throw new Error('db down gho_secret')
+    },
+  })
+  const result = await forgetStory('gho_secret', deps)
+  assert.equal(result.status, 500)
+  assert.deepEqual(result.body, { error: 'failed' })
+  assert.deepEqual(calls.revoked, ['gho_secret'])
+  assert.ok(!JSON.stringify(result).includes('gho_secret'))
+})
+
+test('does not delete anything when the login cannot be resolved, and still revokes', async () => {
+  const { deps, calls } = fakes({
+    viewerLogin: async () => {
+      throw new Error('bad credentials')
+    },
+  })
+  const result = await forgetStory('gho_secret', deps)
+  assert.equal(result.status, 500)
+  assert.deepEqual(calls.deleted, [])
+  assert.deepEqual(calls.revoked, ['gho_secret'])
+})
+
+test('keeps today\'s state for sign-in and carries forget only when asked', () => {
+  assert.equal(stateOf('id', 'es', 'make'), 'id.es')
+  assert.equal(stateOf('id', 'zz9', 'make'), 'id.en')
+  assert.equal(stateOf('id', 'ja', 'forget'), 'id.ja.forget')
+})
+
+test('reads the intent from the state, anything unknown means make', () => {
+  assert.equal(intentOfState('id.es.forget'), 'forget')
+  assert.equal(intentOfState('id.es'), 'make')
+  assert.equal(intentOfState('id.es.other'), 'make')
+  assert.equal(intentOfState('id.es.FORGET'), 'make')
+  assert.equal(intentOfState(''), 'make')
+})

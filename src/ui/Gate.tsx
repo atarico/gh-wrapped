@@ -131,7 +131,9 @@ export function Gate({ ui, locale, line, busy, mood, progress }: Props) {
             <a className="enter" href={`/api/auth/login?lang=${locale}`}>
               {ui.signIn}
             </a>
-            <small>{ui.consent}</small>
+            <small>
+              {ui.consent} {ui.notice(location.host)}
+            </small>
             <nav className="languages" aria-label={ui.language}>
               {LOCALES.map((option) => (
                 <a key={option} href={withLocale(option)} lang={option} aria-current={option === locale ? 'true' : undefined}>

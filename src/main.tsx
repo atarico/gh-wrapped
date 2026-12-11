@@ -13,7 +13,7 @@ const bootOf = (): Boot => {
   const named = (params.get('u') ?? location.pathname.slice(1)).trim().toLowerCase()
   document.documentElement.lang = locale
   applyScript(locale)
-  return { locale, login: LOGIN.test(named) ? named : '', make: params.has('make'), failed: params.has('failed') }
+  return { locale, login: LOGIN.test(named) ? named : '', make: params.has('make'), failed: params.has('failed'), forget: params.has('forget') }
 }
 
 createRoot(document.getElementById('root') as HTMLElement).render(

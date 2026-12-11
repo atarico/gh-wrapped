@@ -31,6 +31,9 @@ export type Copy = {
     tagline: string
     signIn: string
     consent: string
+    notice: (host: string) => string
+    deleted: string
+    forget: { open: string; title: string; body: (address: string) => string; cancel: string; confirm: string }
     sound: string
     pause: string
     mascot: string

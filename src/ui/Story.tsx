@@ -15,6 +15,7 @@ import { Brand } from './Brand'
 import { Star } from './Star'
 import { Buddy, BuddyToggle, useBuddy, type BuddyCue } from './Buddy'
 import { Pause } from './Pause'
+import { Forget } from './Forget'
 import { Share, ShareIcon } from './Share'
 import { Sheet } from './Sheet'
 import { Sound } from './Sound'
@@ -160,6 +161,7 @@ export function Story({ wrapped, locale, own }: { wrapped: Wrapped; locale: Loca
               LinkedIn
             </a>
           </div>
+          {own && <Forget ui={ui} locale={locale} login={wrapped.user.login} />}
         </nav>
       )}
       {buddy.on && <Buddy cue={cue} home={BUDDY_HOME} place="story" />}

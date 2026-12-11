@@ -8,7 +8,7 @@ import { advance, complete, emptyProgress } from '../wrapped/progress'
 import type { Progress } from '../wrapped/progress'
 import type { Wrapped } from '../wrapped/types'
 import { readEvents } from './events'
-import { buddyShown, claim, owns } from './owner'
+import { buddyShown, claim, owns, release } from './owner'
 import { Gate } from './Gate'
 import { storyFrom } from './source'
 import { Story } from './Story'
@@ -20,13 +20,16 @@ type State =
   | { status: 'ready'; wrapped: Wrapped }
   | { status: 'missing'; login: string }
   | { status: 'failed' }
+  | { status: 'forgetting' }
+  | { status: 'deleted' }
   | { status: 'ask' }
 
 const FLAG_MS = 1600
 
-export type Boot = { locale: Locale; login: string; make: boolean; failed: boolean }
+export type Boot = { locale: Locale; login: string; make: boolean; failed: boolean; forget: boolean }
 
-const initial = ({ login, make, failed }: Boot): State => {
+const initial = ({ login, make, failed, forget }: Boot): State => {
+  if (forget) return { status: 'forgetting' }
   if (make) return { status: 'making', progress: emptyProgress() }
   if (failed) return { status: 'failed' }
   return login ? { status: 'loading' } : { status: 'ask' }
@@ -65,6 +68,23 @@ const make = async (onProgress: (progress: Progress) => void): Promise<State> =>
   return outcome
 }
 
+const forgetStory = async (locale: Locale): Promise<State> => {
+  try {
+    const response = await fetch('/api/forget', { method: 'POST' })
+    if (!response.ok) return { status: 'failed' }
+    const { login } = (await response.json()) as { login?: string }
+    if (login) release(login)
+    history.replaceState(null, '', `/?lang=${locale}`)
+    return { status: 'deleted' }
+  } catch {
+    return { status: 'failed' }
+  }
+}
+
+let forgetting: Promise<State> | null = null
+
+const forgetOnce = (locale: Locale) => (forgetting ??= forgetStory(locale))
+
 const listeners = new Set<(progress: Progress) => void>()
 let making: Promise<State> | null = null
 
@@ -77,6 +97,7 @@ const makeOnce = (onProgress: (progress: Progress) => void) => {
 const lineOf = (state: State, ui: Copy['ui']): string => {
   if (state.status === 'missing') return ui.missing(state.login)
   if (state.status === 'failed') return ui.failed
+  if (state.status === 'deleted') return ui.deleted
   return state.status === 'making' || state.status === 'made' ? ui.making : ui.tagline
 }
 
@@ -103,6 +124,7 @@ export function App({ boot }: { boot: Boot }) {
         run.release()
       }
     }
+    if (state.status === 'forgetting') forgetOnce(locale).then(settle)
     if (state.status === 'loading') load(login).then(settle)
     return () => {
       live = false
@@ -118,5 +140,5 @@ export function App({ boot }: { boot: Boot }) {
   if (state.status === 'ready') return <Story wrapped={state.wrapped} locale={locale} own={owns(state.wrapped.user.login)} />
   if (state.status === 'loading') return <main className="stage" />
 
-  return <Gate ui={ui} locale={locale} line={lineOf(state, ui)} busy={state.status === 'making' || state.status === 'made'} mood={moodOf(state)} progress={state.status === 'making' || state.status === 'made' ? state.progress : null} />
+  return <Gate ui={ui} locale={locale} line={lineOf(state, ui)} busy={state.status === 'making' || state.status === 'made' || state.status === 'forgetting'} mood={moodOf(state)} progress={state.status === 'making' || state.status === 'made' ? state.progress : null} />
 }
