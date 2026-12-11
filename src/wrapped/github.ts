@@ -1,9 +1,11 @@
+import { failure, retrying, timedFetch, waitFrom, type Fetcher, type RetryOptions } from './http.js'
 import type { Commit, External, OrgActivity, Profile, Stars } from './types.js'
 
 const ENDPOINT = 'https://api.github.com/graphql'
 const PAGE = 100
+const HISTORY_PAGES = 30
 
-type Graph = <T>(query: string, variables: Record<string, unknown>) => Promise<T>
+export type Graph = <T>(query: string, variables: Record<string, unknown>) => Promise<T>
 
 const BY_OWNER = `
   contributions { totalCount }
@@ -172,20 +174,40 @@ type HistoryData = {
 
 export type Window = { since: string; until: string }
 
+type Payload<T> = { data?: T; errors?: { message: string }[]; message?: string }
+
+const reason = (payload: Payload<unknown> | null) =>
+  payload?.errors?.map((error) => error.message).join('; ') || payload?.message || undefined
+
 export const createGraph =
-  (token: string): Graph =>
+  (token: string, fetcher: Fetcher = fetch, now: () => number = Date.now): Graph =>
   async <T>(query: string, variables: Record<string, unknown>) => {
-    const response = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { authorization: `bearer ${token}`, 'content-type': 'application/json', 'user-agent': 'gitwrapped' },
-      body: JSON.stringify({ query, variables }),
+    const response = await timedFetch(
+      ENDPOINT,
+      {
+        method: 'POST',
+        headers: { authorization: `bearer ${token}`, 'content-type': 'application/json', 'user-agent': 'gitwrapped' },
+        body: JSON.stringify({ query, variables }),
+      },
+      fetcher,
+    ).catch((error: unknown) => {
+      throw failure(error instanceof Error ? error.message : 'GitHub request failed', 0)
     })
-    const payload = (await response.json()) as { data?: T; errors?: { message: string }[] }
-    if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.map((error) => error.message).join('; ') ?? `GitHub ${response.status}`)
+    if (!response.ok) {
+      const detail = reason(await response.json().catch(() => null))
+      throw failure(detail ? `GitHub ${response.status}: ${detail}` : `GitHub ${response.status}`, response.status, waitFrom(response.headers, now()))
     }
+    const payload = (await response.json()) as Payload<T>
+    if (!payload.data) throw failure(reason(payload) ?? `GitHub ${response.status}`, response.status)
     return payload.data
   }
+
+export const withRetry =
+  (graph: Graph, options: Partial<RetryOptions> = {}): Graph =>
+  <T>(query: string, variables: Record<string, unknown>) =>
+    retrying(() => graph<T>(query, variables), options)
+
+export const resilientGraph = (token: string, fetcher: Fetcher = fetch): Graph => withRetry(createGraph(token, fetcher))
 
 const rankOrgs = (entries: Owned[]): OrgActivity[] => {
   const orgs = new Map<string, OrgActivity>()
@@ -198,10 +220,10 @@ const rankOrgs = (entries: Owned[]): OrgActivity[] => {
   return [...orgs.values()].sort((a, b) => b.contributions - a.contributions)
 }
 
-export const fetchProfile = async (graph: Graph, login: string, year: number): Promise<Profile> => {
+export const fetchProfile = async (graph: Graph, login: string, year: number, now: () => Date = () => new Date()): Promise<Profile> => {
   const from = new Date(Date.UTC(year, 0, 1)).toISOString()
   const to = new Date(Date.UTC(year + 1, 0, 1) - 1000).toISOString()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = now().toISOString().slice(0, 10)
   const { user } = await graph<ProfileData>(PROFILE, { login, from, to })
   if (!user) throw new Error(`No GitHub user named ${login}`)
   const activity = user.contributionsCollection
@@ -282,7 +304,7 @@ export const fetchCommits = async (graph: Graph, repo: string, author: string, w
   const [owner, name] = repo.split('/')
   const commits: Commit[] = []
   let after: string | null = null
-  do {
+  for (let page = 0; page < HISTORY_PAGES; page++) {
     const data: HistoryData = await graph<HistoryData>(HISTORY, { owner, name, author, after, ...window })
     const history = data.repository?.defaultBranchRef?.target.history
     if (!history) break
@@ -297,19 +319,7 @@ export const fetchCommits = async (graph: Graph, repo: string, author: string, w
       })
     }
     after = history.pageInfo.hasNextPage ? history.pageInfo.endCursor : null
-  } while (after)
-  return commits
-}
-
-export const pooled = async <T, R>(items: T[], size: number, task: (item: T) => Promise<R>): Promise<R[]> => {
-  const results = new Array<R>(items.length)
-  let cursor = 0
-  const worker = async () => {
-    while (cursor < items.length) {
-      const index = cursor++
-      results[index] = await task(items[index] as T)
-    }
+    if (!after) break
   }
-  await Promise.all(Array.from({ length: Math.min(size, items.length) }, worker))
-  return results
+  return commits
 }

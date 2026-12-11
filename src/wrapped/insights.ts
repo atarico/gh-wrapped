@@ -70,6 +70,7 @@ export const buildWrapped = (input: {
   achievements: Achievement[]
   commits: Commit[]
   samples: OffsetSample[]
+  now?: () => Date
 }): Wrapped => {
   const { year, profile, samples } = input
   const commits = locate(input.commits, samples)
@@ -104,7 +105,7 @@ export const buildWrapped = (input: {
 
   return {
     year,
-    generatedAt: new Date().toISOString(),
+    generatedAt: (input.now ?? (() => new Date()))().toISOString(),
     user: { login: profile.login, name: profile.name, avatarUrl: profile.avatarUrl },
     totals: {
       contributions: profile.contributions,
