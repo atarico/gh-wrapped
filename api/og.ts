@@ -1,6 +1,8 @@
 import { Resvg } from '@resvg/resvg-js'
 import satori from 'satori'
+import { embeddedAvatar } from '../server/avatar.js'
 import { readStory } from '../server/stories.js'
+import { ASSET_TIMEOUT, within } from '../server/timeout.js'
 import { LOGIN } from '../src/project.js'
 import { en } from '../src/story/copy/en.js'
 import type { Wrapped } from '../src/wrapped/types.js'
@@ -63,13 +65,7 @@ const box = (style: Style, ...children: (Node | string)[]): Node => ({ type: 'di
 
 const picture = (src: string, size: number, style: Style = {}): Node => ({ type: 'img', props: { src, width: size, height: size, style } })
 
-const asset = async (origin: string, path: string) => (await fetch(new URL(path, origin))).arrayBuffer()
-
-const embedded = async (url: string): Promise<string> => {
-  const response = await fetch(url)
-  const type = response.headers.get('content-type') ?? 'image/jpeg'
-  return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`
-}
+const asset = async (origin: string, path: string) => (await fetch(new URL(path, origin), { signal: within(ASSET_TIMEOUT) })).arrayBuffer()
 
 const nameOf = ({ user }: Wrapped) => {
   const first = user.name.trim().split(/\s+/)[0] ?? ''
@@ -117,7 +113,7 @@ export async function GET(request: Request): Promise<Response> {
   const [display, text, avatar] = await Promise.all([
     asset(origin, '/fonts/hubot-sans-800.woff'),
     asset(origin, '/fonts/mona-sans-500.woff'),
-    embedded(`${wrapped.user.avatarUrl}&s=144`),
+    embeddedAvatar(wrapped.user.avatarUrl),
   ])
   const svg = await satori(card(wrapped, grid(wrapped.calendar.days), avatar, host) as never, {
     width: WIDTH,
