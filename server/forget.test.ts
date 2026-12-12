@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { forgetStory, intentOfState, requestedIntent, stateOf, type ForgetDeps } from './forget.js'
+import { FORGET_COOKIE, cookieFor, forgetRequest, forgetStory, intentOfState, requestedIntent, stateOf, type ForgetDeps } from './forget.js'
+import { TOKEN_COOKIE } from './oauth.js'
 
 const fakes = (overrides: Partial<ForgetDeps> = {}) => {
   const calls = { deleted: [] as string[], revoked: [] as string[] }
@@ -81,4 +82,15 @@ test('only honours forget when the sign-in starts from this site', () => {
   assert.equal(requestedIntent('forget', null), 'make')
   assert.equal(requestedIntent(null, 'same-origin'), 'make')
   assert.equal(requestedIntent('other', 'same-origin'), 'make')
+})
+
+test('deletes only with the token of a forget sign-in', async () => {
+  assert.deepEqual([cookieFor('forget'), cookieFor('make')], [FORGET_COOKIE, TOKEN_COOKIE])
+  const post = (cookie: string) => new Request('https://gh-wrap.vercel.app/api/forget', { method: 'POST', headers: { cookie } })
+  const normal = fakes()
+  assert.deepEqual(await forgetRequest(post(`${TOKEN_COOKIE}=make`), normal.deps), { status: 401, body: { error: 'signed-out' }, clear: null })
+  const own = fakes()
+  const done = await forgetRequest(post(`${TOKEN_COOKIE}=make; ${FORGET_COOKIE}=forget`), own.deps)
+  assert.deepEqual([done.status, normal.calls.deleted, own.calls.deleted, own.calls.revoked], [200, [], ['Octo-Cat'], ['forget']])
+  assert.match(done.clear ?? '', new RegExp(`^${FORGET_COOKIE}=;`))
 })
